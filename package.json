@@ -1,34 +1,25 @@
 {
-  "name": "package.json",
+  "name": "greelooker",
+  "version": "0.1.0",
   "private": true,
-  "version": "0.0.0",
-  "type": "module",
+  "workspaces": ["frontend", "backend"],
+  "engines": { "node": ">=24 <25", "npm": ">=11 <12" },
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "lint": "eslint .",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "axios": "^1.14.0",
-    "lucide-react": "^1.35.0",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "react-hook-form": "^7.72.1",
-    "react-hot-toast": "^2.6.0",
-    "react-router-dom": "^7.13.1"
+    "dev": "node scripts/dev.mjs",
+    "dev:frontend": "npm run dev --workspace @greelooker/frontend",
+    "dev:backend": "npm run dev --workspace @greelooker/backend",
+    "build": "npm run build --workspace @greelooker/frontend",
+    "preview": "npm run preview --workspace @greelooker/frontend",
+    "start": "npm run start --workspace @greelooker/backend",
+    "db:migrate": "npm run migrate --workspace @greelooker/backend",
+    "lint": "node scripts/lint.mjs",
+    "test:install": "npm exec --workspace @greelooker/frontend -- playwright install chromium",
+    "test": "npm run test --workspace @greelooker/backend && node --test scripts/tests/*.test.mjs && npm run test --workspace @greelooker/frontend",
+    "check": "npm run lint && npm test && npm run build"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
-    "@tailwindcss/vite": "^4.2.1",
-    "@types/react": "^19.2.7",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^5.1.1",
     "eslint": "^9.39.1",
-    "eslint-plugin-react-hooks": "^7.0.1",
-    "eslint-plugin-react-refresh": "^0.4.24",
-    "globals": "^16.5.0",
-    "tailwindcss": "^4.2.1",
-    "vite": "^7.3.1"
+    "globals": "^16.5.0"
   }
 }
