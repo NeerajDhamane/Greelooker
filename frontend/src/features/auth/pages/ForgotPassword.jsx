@@ -17,9 +17,7 @@ const ForgotPassword = () => {
     try {
       const res = await api.post('/auth/forgot-password', { phone: formData.phone })
       setSent(true)
-      // See authController.forgotPassword — this app has no SMS/email
-      // provider wired up yet, so the dev build hands back the reset
-      // link directly instead of texting/emailing it.
+      // Explicit local development can exercise a reset without sending SMS.
       if (res.data.data.devResetLink) {
         setDevLink(res.data.data.devResetLink)
       }
@@ -108,7 +106,7 @@ const ForgotPassword = () => {
               Check your messages 📩
             </h2>
             <p style={{ fontSize:'14px', color:'var(--text-muted)', margin:0 }}>
-              If that phone number is registered, we've sent a link to reset your password. It expires in 15 minutes.
+              If that phone number is registered, reset instructions will arrive by SMS when delivery is available. The link expires in 15 minutes.
             </p>
 
             {devLink && (

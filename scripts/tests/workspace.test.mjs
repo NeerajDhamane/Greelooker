@@ -42,9 +42,9 @@ test('all existing browser URLs, including the uncommitted chat page, remain reg
   const routes = [...app.matchAll(/<Route\s+path="([^"]+)"/g)].map((match) => match[1]).sort()
   assert.deepEqual(routes, [
     '/', '/login', '/register', '/forgot-password', '/reset-password', '/commercials',
-    '/gifting', '/accessories', '/dashboard', '/recommend', '/myplants', '/settings', '/chatbot', '*',
+    '/gifting', '/accessories', '/dashboard', '/recommend', '/myplants', '/settings', '/chatbot', '/checkout', '/orders', '/admin', '/notifications', '/privacy', '*',
   ].sort())
-  for (const route of ['/dashboard', '/recommend', '/myplants', '/settings', '/chatbot']) {
+  for (const route of ['/dashboard', '/recommend', '/myplants', '/settings', '/chatbot', '/checkout', '/orders', '/admin', '/notifications']) {
     assert.ok(app.split('\n').some((line) => line.includes(`path="${route}"`) && line.includes('<PrivateRoute>')))
   }
 })

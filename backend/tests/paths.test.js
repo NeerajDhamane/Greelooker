@@ -42,7 +42,7 @@ test('migration resolves the original schema and closes its pool from any cwd', 
     let queried = false;
     let ended = false;
     require.cache[dbFile] = { id: dbFile, filename: dbFile, loaded: true, exports: {
-      query: async (sql) => { assert.equal(sql, expected); queried = true },
+      connect: async () => ({ query: async (sql) => { if (sql === expected) queried = true; if (sql.includes('SELECT version')) return { rows: [{version:'002'},{version:'003-catalog'}] }; return { rows: [] } }, release: () => {} }),
       end: async () => { ended = true },
     } };
     require(${JSON.stringify(path.join(backend, 'scripts/migrate.js'))});

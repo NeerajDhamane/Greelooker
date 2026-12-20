@@ -7,12 +7,14 @@ const notFound = (req, res, next) => {
 
 // Global error handler
 const errorHandler = (err, req, res, next) => {
-  const statusCode = res.statusCode === 200 ? 500 : res.statusCode
+  if (res.headersSent) return next(err)
+  const status = err.status || err.statusCode || (res.statusCode === 200 ? 500 : res.statusCode)
+  const statusCode = Number.isInteger(status) && status >= 400 && status <= 599 ? status : 500
   const body = {
     success: false,
-    message: err.message,
+    message: statusCode >= 500 && process.env.NODE_ENV !== 'development' ? 'Internal server error' : err.message,
   }
-  if (process.env.NODE_ENV !== 'production') {
+  if (process.env.NODE_ENV === 'development') {
     body.stack = err.stack
   }
   res.status(statusCode).json(body)

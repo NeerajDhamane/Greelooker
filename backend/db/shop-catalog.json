@@ -1,0 +1,685 @@
+[
+  {
+    "source": "accessories",
+    "id": 1,
+    "name": "Monstera Deliciosa",
+    "priceMinor": 49900,
+    "originalPriceMinor": 69900,
+    "details": {
+      "category": "Plants",
+      "badge": "New",
+      "description": "Iconic split-leaf plant. Medium indirect light. Ships in 5\" nursery pot.",
+      "includes": [
+        "1 healthy plant",
+        "Nursery pot",
+        "Care card"
+      ],
+      "rating": 5,
+      "reviews": 319,
+      "img": "https://images.unsplash.com/photo-1614594975525-e45190c55d0b?w=400&q=80",
+      "light": "medium",
+      "season": [
+        "all"
+      ],
+      "growth": "upright"
+    }
+  },
+  {
+    "source": "accessories",
+    "id": 2,
+    "name": "Snake Plant",
+    "priceMinor": 29900,
+    "originalPriceMinor": null,
+    "details": {
+      "category": "Plants",
+      "badge": "Bestseller",
+      "description": "Near-indestructible. Low light, low water. Best air purifier for bedrooms.",
+      "includes": [
+        "1 healthy plant",
+        "4\" pot",
+        "Care card"
+      ],
+      "rating": 5,
+      "reviews": 445,
+      "img": "https://images.unsplash.com/photo-1593691509543-c55fb32d8de5?w=400&q=80",
+      "light": "low",
+      "season": [
+        "all"
+      ],
+      "growth": "upright"
+    }
+  },
+  {
+    "source": "accessories",
+    "id": 3,
+    "name": "Pothos Golden",
+    "priceMinor": 19900,
+    "originalPriceMinor": null,
+    "details": {
+      "category": "Plants",
+      "badge": null,
+      "description": "Trailing vines with golden variegation. Thrives in almost any light condition.",
+      "includes": [
+        "1 plant",
+        "Hanging pot",
+        "Care card"
+      ],
+      "rating": 4,
+      "reviews": 267,
+      "img": "https://images.unsplash.com/photo-1572688484438-313a6e50c333?w=400&q=80",
+      "light": "low",
+      "season": [
+        "all",
+        "monsoon"
+      ],
+      "growth": "trailing"
+    }
+  },
+  {
+    "source": "accessories",
+    "id": 4,
+    "name": "Terracotta Pot Set",
+    "priceMinor": 34900,
+    "originalPriceMinor": 49900,
+    "details": {
+      "category": "Pots & Planters",
+      "badge": "Bestseller",
+      "description": "Set of 3 classic terracotta pots. Breathable clay promotes healthy root growth.",
+      "includes": [
+        "3 pots",
+        "Drainage holes",
+        "Saucers included"
+      ],
+      "rating": 4,
+      "reviews": 128,
+      "img": "https://images.unsplash.com/photo-1485955900006-10f4d324d411?w=400&q=80"
+    }
+  },
+  {
+    "source": "accessories",
+    "id": 5,
+    "name": "Ceramic White Planter",
+    "priceMinor": 59900,
+    "originalPriceMinor": null,
+    "details": {
+      "category": "Pots & Planters",
+      "badge": null,
+      "description": "Minimalist matte white ceramic. Perfect for modern homes and desk setups.",
+      "includes": [
+        "1 planter",
+        "Drainage hole"
+      ],
+      "rating": 5,
+      "reviews": 84,
+      "img": "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80"
+    }
+  },
+  {
+    "source": "accessories",
+    "id": 6,
+    "name": "Hanging Macramé Planter",
+    "priceMinor": 24900,
+    "originalPriceMinor": null,
+    "details": {
+      "category": "Pots & Planters",
+      "badge": "New",
+      "description": "Handwoven cotton macramé. Great for trailing plants like Pothos.",
+      "includes": [
+        "1 hanger",
+        "Adjustable knot",
+        "Fits 4\" pots"
+      ],
+      "rating": 4,
+      "reviews": 56,
+      "img": "https://images.unsplash.com/photo-1463936575829-25148e1db1b8?w=400&q=80"
+    }
+  },
+  {
+    "source": "accessories",
+    "id": 7,
+    "name": "Premium Potting Mix",
+    "priceMinor": 29900,
+    "originalPriceMinor": 39900,
+    "details": {
+      "category": "Soil & Fertilisers",
+      "badge": "Bestseller",
+      "description": "Ready-to-use mix with cocopeat, perlite and compost. Perfect drainage for all plants.",
+      "includes": [
+        "5kg bag",
+        "Cocopeat",
+        "Perlite",
+        "Compost"
+      ],
+      "rating": 5,
+      "reviews": 203,
+      "img": "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80"
+    }
+  },
+  {
+    "source": "accessories",
+    "id": 8,
+    "name": "Liquid Seaweed Fertiliser",
+    "priceMinor": 19900,
+    "originalPriceMinor": null,
+    "details": {
+      "category": "Soil & Fertilisers",
+      "badge": null,
+      "description": "Organic seaweed extract. Boosts growth, roots and immunity.",
+      "includes": [
+        "250ml bottle",
+        "NPK balanced",
+        "Organic"
+      ],
+      "rating": 4,
+      "reviews": 91,
+      "img": "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80"
+    }
+  },
+  {
+    "source": "accessories",
+    "id": 9,
+    "name": "Cactus & Succulent Mix",
+    "priceMinor": 17900,
+    "originalPriceMinor": null,
+    "details": {
+      "category": "Soil & Fertilisers",
+      "badge": null,
+      "description": "Fast-draining gritty mix for cacti, succulents and aloe.",
+      "includes": [
+        "2kg bag",
+        "Sand mix",
+        "Perlite heavy"
+      ],
+      "rating": 4,
+      "reviews": 67,
+      "img": "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80"
+    }
+  },
+  {
+    "source": "accessories",
+    "id": 10,
+    "name": "Pruning Shears",
+    "priceMinor": 44900,
+    "originalPriceMinor": 59900,
+    "details": {
+      "category": "Tools",
+      "badge": null,
+      "description": "Stainless steel bypass pruners with comfort grip. Clean cuts for healthy plants.",
+      "includes": [
+        "1 pair",
+        "Safety lock",
+        "Stainless steel"
+      ],
+      "rating": 5,
+      "reviews": 142,
+      "img": "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80"
+    }
+  },
+  {
+    "source": "accessories",
+    "id": 11,
+    "name": "5-Piece Garden Tool Kit",
+    "priceMinor": 69900,
+    "originalPriceMinor": 89900,
+    "details": {
+      "category": "Tools",
+      "badge": "Bestseller",
+      "description": "Complete kit — trowel, fork, transplanter, weeder and pruner in a carry pouch.",
+      "includes": [
+        "5 tools",
+        "Carry pouch",
+        "Stainless steel"
+      ],
+      "rating": 4,
+      "reviews": 178,
+      "img": "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80"
+    }
+  },
+  {
+    "source": "accessories",
+    "id": 12,
+    "name": "Soil Moisture Meter",
+    "priceMinor": 29900,
+    "originalPriceMinor": null,
+    "details": {
+      "category": "Tools",
+      "badge": null,
+      "description": "No batteries needed. Instantly checks soil moisture to prevent over/under watering.",
+      "includes": [
+        "1 meter",
+        "No batteries",
+        "3-in-1"
+      ],
+      "rating": 4,
+      "reviews": 89,
+      "img": "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80"
+    }
+  },
+  {
+    "source": "accessories",
+    "id": 13,
+    "name": "Long Spout Watering Can",
+    "priceMinor": 34900,
+    "originalPriceMinor": null,
+    "details": {
+      "category": "Watering Cans & Misters",
+      "badge": null,
+      "description": "1.5L with long narrow spout for precise watering. Perfect for indoor plants.",
+      "includes": [
+        "1.5L can",
+        "Long spout",
+        "Ergonomic handle"
+      ],
+      "rating": 4,
+      "reviews": 63,
+      "img": "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80"
+    }
+  },
+  {
+    "source": "accessories",
+    "id": 14,
+    "name": "Fine Mist Spray Bottle",
+    "priceMinor": 14900,
+    "originalPriceMinor": null,
+    "details": {
+      "category": "Watering Cans & Misters",
+      "badge": "Bestseller",
+      "description": "360° nozzle adjustable from mist to stream. Ideal for humidity-loving tropicals.",
+      "includes": [
+        "500ml",
+        "Adjustable nozzle",
+        "360° spray"
+      ],
+      "rating": 5,
+      "reviews": 211,
+      "img": "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80"
+    }
+  },
+  {
+    "source": "gifting",
+    "id": 1,
+    "name": "Monstera Love Gift",
+    "priceMinor": 69900,
+    "originalPriceMinor": 99900,
+    "details": {
+      "category": "Plant Gifts",
+      "badge": "Bestseller",
+      "description": "A gorgeous Monstera in a hand-painted white pot. Perfect housewarming gift.",
+      "includes": [
+        "Monstera plant",
+        "Painted pot",
+        "Care card",
+        "Gift wrap"
+      ],
+      "occasions": [
+        "Housewarming",
+        "Anniversary"
+      ],
+      "recipient": "For Home",
+      "delivery": "Same Day",
+      "eco": true,
+      "rating": 5,
+      "reviews": 312,
+      "img": "https://images.unsplash.com/photo-1614594975525-e45190c55d0b?w=400&q=80"
+    }
+  },
+  {
+    "source": "gifting",
+    "id": 2,
+    "name": "Lucky Bamboo Set",
+    "priceMinor": 39900,
+    "originalPriceMinor": null,
+    "details": {
+      "category": "Plant Gifts",
+      "badge": null,
+      "description": "3-layer lucky bamboo in a ceramic vase. Brings prosperity and positive energy.",
+      "includes": [
+        "Lucky bamboo",
+        "Ceramic vase",
+        "Pebbles",
+        "Ribbon"
+      ],
+      "occasions": [
+        "Birthday",
+        "Corporate"
+      ],
+      "recipient": "For Office",
+      "delivery": "Scheduled",
+      "eco": false,
+      "rating": 4,
+      "reviews": 198,
+      "img": "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80"
+    }
+  },
+  {
+    "source": "gifting",
+    "id": 3,
+    "name": "Succulent Trio Box",
+    "priceMinor": 49900,
+    "originalPriceMinor": 59900,
+    "details": {
+      "category": "Plant Gifts",
+      "badge": "New",
+      "description": "3 curated succulents in a kraft gift box with personalised tag.",
+      "includes": [
+        "3 succulents",
+        "Kraft box",
+        "Gift tag",
+        "Soil"
+      ],
+      "occasions": [
+        "Birthday",
+        "Just Because"
+      ],
+      "recipient": "For Her",
+      "delivery": "Express",
+      "eco": true,
+      "rating": 5,
+      "reviews": 267,
+      "img": "https://images.unsplash.com/photo-1485955900006-10f4d324d411?w=400&q=80"
+    }
+  },
+  {
+    "source": "gifting",
+    "id": 4,
+    "name": "Wild Flower Bouquet",
+    "priceMinor": 54900,
+    "originalPriceMinor": 79900,
+    "details": {
+      "category": "Arrangements",
+      "badge": "Bestseller",
+      "description": "Handpicked seasonal wildflowers arranged in a jute wrap. Fresh and fragrant.",
+      "includes": [
+        "15 stems",
+        "Jute wrap",
+        "Water sachet",
+        "Card"
+      ],
+      "occasions": [
+        "Birthday",
+        "Anniversary"
+      ],
+      "recipient": "For Her",
+      "delivery": "Same Day",
+      "eco": true,
+      "rating": 5,
+      "reviews": 445,
+      "img": "https://images.unsplash.com/photo-1463936575829-25148e1db1b8?w=400&q=80"
+    }
+  },
+  {
+    "source": "gifting",
+    "id": 5,
+    "name": "Dried Pampas Bouquet",
+    "priceMinor": 74900,
+    "originalPriceMinor": null,
+    "details": {
+      "category": "Arrangements",
+      "badge": null,
+      "description": "Elegant dried pampas grass and dried florals. Lasts forever, no watering needed.",
+      "includes": [
+        "Dried stems",
+        "Cotton wrap",
+        "Vase included"
+      ],
+      "occasions": [
+        "Anniversary",
+        "Housewarming"
+      ],
+      "recipient": "For Home",
+      "delivery": "Scheduled",
+      "eco": true,
+      "rating": 4,
+      "reviews": 134,
+      "img": "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80"
+    }
+  },
+  {
+    "source": "gifting",
+    "id": 6,
+    "name": "Plant Parent Starter Kit",
+    "priceMinor": 99900,
+    "originalPriceMinor": 129900,
+    "details": {
+      "category": "Hampers",
+      "badge": "Bestseller",
+      "description": "Everything a new plant parent needs — plant, soil, pot, tools and care guide.",
+      "includes": [
+        "1 plant",
+        "Pot",
+        "Soil mix",
+        "Mini tools",
+        "Care booklet"
+      ],
+      "occasions": [
+        "Birthday",
+        "Graduation"
+      ],
+      "recipient": "For Him",
+      "delivery": "Scheduled",
+      "eco": true,
+      "rating": 5,
+      "reviews": 389,
+      "img": "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80"
+    }
+  },
+  {
+    "source": "gifting",
+    "id": 7,
+    "name": "Self Care Green Hamper",
+    "priceMinor": 84900,
+    "originalPriceMinor": 99900,
+    "details": {
+      "category": "Hampers",
+      "badge": null,
+      "description": "A calming hamper with a peace lily, scented candle, and herbal tea sachet.",
+      "includes": [
+        "Peace lily",
+        "Scented candle",
+        "Herbal tea",
+        "Tray"
+      ],
+      "occasions": [
+        "Birthday",
+        "Just Because"
+      ],
+      "recipient": "For Her",
+      "delivery": "Same Day",
+      "eco": false,
+      "rating": 4,
+      "reviews": 201,
+      "img": "https://images.unsplash.com/photo-1593691509543-c55fb32d8de5?w=400&q=80"
+    }
+  },
+  {
+    "source": "gifting",
+    "id": 8,
+    "name": "Office Desk Green Kit",
+    "priceMinor": 79900,
+    "originalPriceMinor": 99900,
+    "details": {
+      "category": "Hampers",
+      "badge": "New",
+      "description": "Snake plant + desk pot + moisture meter. The perfect corporate gifting set.",
+      "includes": [
+        "Snake plant",
+        "Ceramic desk pot",
+        "Moisture meter"
+      ],
+      "occasions": [
+        "Corporate",
+        "Graduation"
+      ],
+      "recipient": "For Office",
+      "delivery": "Scheduled",
+      "eco": false,
+      "rating": 4,
+      "reviews": 156,
+      "img": "https://images.unsplash.com/photo-1572688484438-313a6e50c333?w=400&q=80"
+    }
+  },
+  {
+    "source": "gifting",
+    "id": 9,
+    "name": "Name Engraved Terracotta Pot",
+    "priceMinor": 44900,
+    "originalPriceMinor": 59900,
+    "details": {
+      "category": "Personalised",
+      "badge": null,
+      "description": "Handcrafted terracotta pot engraved with any name. Comes with a plant of choice.",
+      "includes": [
+        "Engraved pot",
+        "Plant of choice",
+        "Gift box"
+      ],
+      "occasions": [
+        "Birthday",
+        "Anniversary"
+      ],
+      "recipient": "For Her",
+      "delivery": "Scheduled",
+      "eco": true,
+      "rating": 5,
+      "reviews": 178,
+      "img": "https://images.unsplash.com/photo-1485955900006-10f4d324d411?w=400&q=80"
+    }
+  },
+  {
+    "source": "gifting",
+    "id": 10,
+    "name": "Hand Painted Message Pot",
+    "priceMinor": 59900,
+    "originalPriceMinor": null,
+    "details": {
+      "category": "Personalised",
+      "badge": "New",
+      "description": "White ceramic pot hand-painted with a custom message or quote by our artists.",
+      "includes": [
+        "Painted ceramic pot",
+        "Custom message",
+        "Gift wrap"
+      ],
+      "occasions": [
+        "Just Because",
+        "Anniversary"
+      ],
+      "recipient": "For Her",
+      "delivery": "Scheduled",
+      "eco": false,
+      "rating": 5,
+      "reviews": 93,
+      "img": "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80"
+    }
+  },
+  {
+    "source": "gifting",
+    "id": 11,
+    "name": "Kitchen Herb Garden Kit",
+    "priceMinor": 34900,
+    "originalPriceMinor": 49900,
+    "details": {
+      "category": "Eco Gifts",
+      "badge": "Bestseller",
+      "description": "Grow basil, coriander and mint at home. Everything included, no experience needed.",
+      "includes": [
+        "3 seed packs",
+        "Soil",
+        "3 pots",
+        "Spray bottle",
+        "Guide"
+      ],
+      "occasions": [
+        "Housewarming",
+        "Birthday"
+      ],
+      "recipient": "For Home",
+      "delivery": "Same Day",
+      "eco": true,
+      "rating": 4,
+      "reviews": 312,
+      "img": "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80"
+    }
+  },
+  {
+    "source": "gifting",
+    "id": 12,
+    "name": "Plantable Birthday Card Set",
+    "priceMinor": 19900,
+    "originalPriceMinor": null,
+    "details": {
+      "category": "Eco Gifts",
+      "badge": null,
+      "description": "Seed-embedded cards that grow into wildflowers when planted after reading.",
+      "includes": [
+        "6 cards",
+        "Envelopes",
+        "Planting instructions"
+      ],
+      "occasions": [
+        "Birthday",
+        "Just Because"
+      ],
+      "recipient": "For Family",
+      "delivery": "Same Day",
+      "eco": true,
+      "rating": 5,
+      "reviews": 267,
+      "img": "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80"
+    }
+  },
+  {
+    "source": "gifting",
+    "id": 13,
+    "name": "Terracotta Gift Set",
+    "priceMinor": 54900,
+    "originalPriceMinor": 69900,
+    "details": {
+      "category": "Eco Gifts",
+      "badge": "New",
+      "description": "Set of 4 handmade terracotta cups and a small diyas tray. Made by local artisans.",
+      "includes": [
+        "4 clay cups",
+        "Diyas tray",
+        "Jute bag"
+      ],
+      "occasions": [
+        "Housewarming",
+        "Corporate"
+      ],
+      "recipient": "For Home",
+      "delivery": "Scheduled",
+      "eco": true,
+      "rating": 4,
+      "reviews": 89,
+      "img": "https://images.unsplash.com/photo-1485955900006-10f4d324d411?w=400&q=80"
+    }
+  },
+  {
+    "source": "gifting",
+    "id": 14,
+    "name": "Seed Infused Bamboo Bottle",
+    "priceMinor": 29900,
+    "originalPriceMinor": null,
+    "details": {
+      "category": "Eco Gifts",
+      "badge": "Bestseller",
+      "description": "Bamboo bottle with wildflower seeds embedded in the label. Plant it after use.",
+      "includes": [
+        "Bamboo bottle",
+        "Seed label",
+        "Planting guide"
+      ],
+      "occasions": [
+        "Corporate",
+        "Graduation"
+      ],
+      "recipient": "For Him",
+      "delivery": "Same Day",
+      "eco": true,
+      "rating": 5,
+      "reviews": 156,
+      "img": "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80"
+    }
+  }
+]

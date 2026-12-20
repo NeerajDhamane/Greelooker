@@ -1,26 +1,19 @@
-// Derives a genuine health status from a plant's real watering
-// schedule (last watered + species interval), instead of the DB's
-// static placeholder 'health' text field, which has no numeric meaning.
-// Shared by plantController (My Plants / Dashboard plant cards) and
-// userController (care tasks) so the same due-date logic drives both.
-const computeCareStatus = (dueDate) => {
-  if (!dueDate) {
-    return { daysOverdue: null, healthScore: 95, careText: '💧 Schedule not set' }
-  }
-
-  const diffDays = Math.floor((Date.now() - new Date(dueDate).getTime()) / 86400000)
-
-  if (diffDays < 0) {
-    const daysUntil = Math.abs(diffDays)
-    return { daysOverdue: null, healthScore: 95, careText: `💧 Water in ${daysUntil}d` }
-  }
-
-  if (diffDays === 0) {
-    return { daysOverdue: 0, healthScore: 80, careText: '💧 Water today' }
-  }
-
-  const healthScore = Math.max(30, 80 - diffDays * 10)
-  return { daysOverdue: diffDays, healthScore, careText: `⚠️ Overdue ${diffDays}d` }
+const ACTION_LABELS={
+  watered:'Water',fertilised:'Fertilise',misted:'Mist',rotated:'Rotate',repotted:'Repot',
 }
-
-module.exports = { computeCareStatus }
+function computeCareStatus(dueDate,action='watered',now=Date.now()) {
+  const label=ACTION_LABELS[action]||'Care'
+  if(!dueDate)return {state:'unscheduled',daysOverdue:null,healthScore:null,careText:'Schedule not set'}
+  const difference=now-new Date(dueDate).getTime()
+  if(difference<0) {
+    const days=Math.ceil(-difference/86400000)
+    return {state:'upcoming',daysOverdue:null,healthScore:95,careText:label+' in '+days+'d'}
+  }
+  const daysOverdue=Math.floor(difference/86400000)
+  return {
+    state:daysOverdue===0?'due':'overdue',daysOverdue,
+    healthScore:daysOverdue===0?80:Math.max(30,80-daysOverdue*10),
+    careText:daysOverdue===0?label+' due today':label+' overdue '+daysOverdue+'d',
+  }
+}
+module.exports={computeCareStatus,ACTION_LABELS}

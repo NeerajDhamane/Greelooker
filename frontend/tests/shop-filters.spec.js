@@ -1,11 +1,17 @@
 import { test, expect } from '@playwright/test'
+import { shopCatalog } from './fixtures/shop-catalog'
 
-// Shop catalogs are local. External images/fonts/Google scripts and the API
-// are unnecessary for these tests; keep them independent of network and DB.
+// Use the seeded server catalog as a deterministic API fixture.
 test.beforeEach(async ({ page, baseURL }) => {
-  await page.route('**/*', (route) => route.request().url().startsWith(baseURL)
-    ? route.continue()
-    : route.abort())
+  await page.route('**/*', async route => {
+    const url=new URL(route.request().url())
+    if(url.hostname==='localhost'&&url.pathname.startsWith('/api/orders/products/')){
+      const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,OPTIONS'}
+      if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers})
+      return route.fulfill({json:{success:true,data:shopCatalog(url.pathname.split('/').at(-1))},headers})
+    }
+    return route.request().url().startsWith(baseURL)?route.continue():route.abort()
+  })
 })
 
 const shops = [

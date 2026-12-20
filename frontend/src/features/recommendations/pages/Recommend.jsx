@@ -1,7 +1,10 @@
 import { useState, useEffect } from 'react'
 import Sidebar from '../../../components/Sidebar'
 import api from '../../../api/client'
+import {addCollectionPlant,isDuplicate} from '../../care/care-api'
 import toast from 'react-hot-toast'
+import PlantPurchaseAction from '../../shop/components/PlantPurchaseAction'
+import RecommendationFeedback from '../components/RecommendationFeedback'
 
 // ── Answer → API code mappings ──────────────────────────────────
 // The UI keeps its friendly labels/emoji; these map the selected label
@@ -25,7 +28,7 @@ const FLOORS = ['Ground floor','1st floor','2nd floor','3rd floor','4th floor','
 const Pills = ({ options, selected, onSelect, isMobile }) => (
   <div style={{ display:'flex', flexWrap:'wrap', gap:'8px' }}>
     {options.map(opt => (
-      <button key={opt} onClick={() => onSelect(opt)} style={{ padding: isMobile ? '9px 16px' : '12px 24px', borderRadius:'50px', fontSize: isMobile ? '13px' : '14px', fontFamily:"'DM Sans', sans-serif", fontWeight: selected===opt ? '600' : '500', border: selected===opt ? '1.5px solid var(--accent)' : '1.5px solid var(--border)', background: selected===opt ? 'var(--pill)' : '#fff', color: selected===opt ? 'var(--accent)' : 'var(--text-body)', cursor:'pointer', transition:'all 0.18s ease' }}>
+      <button key={opt} aria-pressed={selected===opt} onClick={() => onSelect(opt)} style={{ padding: isMobile ? '9px 16px' : '12px 24px', borderRadius:'50px', fontSize: isMobile ? '13px' : '14px', fontFamily:"'DM Sans', sans-serif", fontWeight: selected===opt ? '600' : '500', border: selected===opt ? '1.5px solid var(--accent)' : '1.5px solid var(--border)', background: selected===opt ? 'var(--pill)' : '#fff', color: selected===opt ? 'var(--accent)' : 'var(--text-body)', cursor:'pointer', transition:'all 0.18s ease' }}>
         {opt}
       </button>
     ))}
@@ -62,15 +65,34 @@ const Recommend = () => {
   const [activeFilter,    setActiveFilter]    = useState('all')
   const [openPlacements,  setOpenPlacements]  = useState({})
   const [addedPlants,     setAddedPlants]     = useState({})   // track which cards are added
+  const [selectedRooms, setSelectedRooms] = useState({})
   const [addingPlant,     setAddingPlant]     = useState({})   // track loading per card
-  const [isMobile,        setIsMobile]        = useState(window.innerWidth <= 768)
+  const [isMobile,        setIsMobile]        = useState(window.innerWidth < 768)
   const [results,         setResults]         = useState([])   // real API results
   const [loadingResults,  setLoadingResults]  = useState(false)
 
   useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth <= 768)
+    const handleResize = () => setIsMobile(window.innerWidth < 768)
     window.addEventListener('resize', handleResize)
     return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    api.get('/users/growing-conditions').then(({ data }) => {
+      if (!active) return
+      const profile = data.data
+      const maps = { room: ROOM_CODES, sun: SUN_CODES, size: SIZE_CODES, area: AREA_CODES, city: CITY_CODES }
+      setAnswers(previous => {
+        const next = { ...previous }
+        for (const [field, codes] of Object.entries(maps)) {
+          if (!next[field]) next[field] = Object.keys(codes).find(label => codes[label] === profile[field]) || ''
+        }
+        if (!next.floor && Number.isInteger(profile.floor)) next.floor = FLOORS[profile.floor] || `${profile.floor} floor`
+        return next
+      })
+    }).catch(() => {})
+    return () => { active = false }
   }, [])
 
   const pick = (field, value) => {
@@ -91,11 +113,7 @@ const Recommend = () => {
   }
 
   // ── Submit quiz → real rule-based scoring API ──────────────────
-  // Note: the uploaded photo is still required by this form (kept as-is
-  // for now — see roadmap), but it is NOT sent to or used by the
-  // recommendation API below. Actual image-based analysis is a separate,
-  // deferred piece of work; scoring here is driven entirely by the
-  // structured quiz answers.
+  // Room recommendations use the answers. Plant identification is available in My Plants.
   const submit = async () => {
     const e = {}
     if (!answers.room)  e.room  = true
@@ -105,7 +123,7 @@ const Recommend = () => {
     if (!answers.sqft)  e.sqft  = true
     if (!answers.area)  e.area  = true
     if (!answers.city)  e.city  = true
-    if (!photoUploaded) e.photo = true
+
     setErrors(e)
     if (Object.keys(e).length > 0) {
       setTimeout(() => document.querySelector('[data-err="true"]')?.scrollIntoView({ behavior:'smooth', block:'center' }), 50)
@@ -122,6 +140,8 @@ const Recommend = () => {
         area:  AREA_CODES[answers.area],
         city:  CITY_CODES[answers.city],
       })
+      setAddedPlants({})
+      setSelectedRooms({})
       setResults(res.data.data)
       setScreen('results')
       window.scrollTo(0, 0)
@@ -133,23 +153,31 @@ const Recommend = () => {
   }
 
   // ── ADD TO DASHBOARD → real API call ────────────────────────
-  const addToDashboard = async (plant, index) => {
-    if (addedPlants[index]) return  // already added
+  const addToDashboard = async (plant) => {
+    if (addedPlants[plant.id]) return  // already added
 
-    setAddingPlant(p => ({ ...p, [index]: true }))
+    setAddingPlant(p => ({ ...p, [plant.id]: true }))
 
     try {
-      await api.post('/plants/user-plants', {
+      const payload={
         plant_id: plant.id,
-        room:     answers.room || 'Living room',
-      })
-      setAddedPlants(p => ({ ...p, [index]: true }))
+        room: selectedRooms[plant.id] || answers.room || 'Living Room',
+        recommendation_request_id: plant.recommendationRequestId,
+        acquisition_key: plant.recommendationRequestId ? "quiz-"+plant.recommendationRequestId+"-"+plant.id : undefined,
+      }
+      try{await addCollectionPlant(payload)}catch(error){
+        if(!isDuplicate(error))throw error
+        if(!window.confirm("A similar plant is already in this room. Add another individual plant?"))return
+        await addCollectionPlant({...payload,allow_duplicate:true})
+      }
+      setAddedPlants(p => ({ ...p, [plant.id]: true }))
+      window.dispatchEvent(new Event("gl-collection-updated"))
       toast.success(`${plant.name} added to your dashboard! 🌿`)
     } catch (err) {
       const msg = err.response?.data?.message || 'Failed to add plant'
       toast.error(msg)
     } finally {
-      setAddingPlant(p => ({ ...p, [index]: false }))
+      setAddingPlant(p => ({ ...p, [plant.id]: false }))
     }
   }
 
@@ -199,7 +227,7 @@ const Recommend = () => {
                 <select value={answers.floor} onChange={e => { setAnswers(p => ({...p, floor:e.target.value})); setErrors(p => ({...p, floor:false})) }}
                   style={{ ...inputBase(errors.floor), width: isMobile ? '100%' : '240px', cursor:'pointer' }}>
                   <option value="">Select floor...</option>
-                  {FLOORS.map(f => <option key={f}>{f}</option>)}
+                  {(answers.floor && !FLOORS.includes(answers.floor) ? [...FLOORS, answers.floor] : FLOORS).map(f => <option key={f}>{f}</option>)}
                 </select>
               </Question>
             </div>
@@ -246,7 +274,7 @@ const Recommend = () => {
             <Divider />
 
             <div data-err={errors.photo ? 'true' : undefined}>
-              <Question label="📸 Share a photo of your space" sub="Required for now — photo-based analysis is coming in a future update" error={errors.photo} errorMsg="Please upload a photo of your space">
+              <Question label="📸 Share a photo of your space (optional)" sub="Preview only. To identify a plant, use the photo tool in My Plants." error={errors.photo} errorMsg="Please upload a photo of your space">
                 <label style={{ display:'block', cursor:'pointer' }}>
                   <div style={{ border: errors.photo ? '2px dashed #dc2626' : photoUploaded ? '2px dashed var(--accent)' : '2px dashed var(--border)', borderRadius:'20px', padding:'28px', textAlign:'center', background: errors.photo ? '#fef2f2' : photoUploaded ? 'var(--pill)' : '#fff', transition:'all 0.2s' }}>
                     <input type="file" accept="image/*" onChange={handlePhoto} style={{ display:'none' }} />
@@ -332,25 +360,28 @@ const Recommend = () => {
 
                   <div style={{ fontSize:'12px', color:'var(--text-body)', lineHeight:'1.6', padding:'10px 12px', borderRadius:'12px', background:'var(--pill)' }}>💡 {p.why}</div>
 
+                  {p.sourceUrl && <a href={p.sourceUrl} target="_blank" rel="noreferrer">Plant data source · CC BY 4.0</a>}
+                  <RecommendationFeedback key={`${p.recommendationRequestId}-${p.id}`} plant={p} />
+                  <select aria-label={'Room for '+p.name} value={selectedRooms[p.id] || answers.room || 'Living Room'} onChange={event => setSelectedRooms(previous => ({...previous,[p.id]:event.target.value}))} disabled={addingPlant[p.id] || addedPlants[p.id]}>
+                    {['Bedroom','Living Room','Balcony','Office / Study','Kitchen','Bathroom'].map(room => <option key={room}>{room}</option>)}
+                  </select>
                   <div style={{ display:'flex', gap:'8px' }}>
                     {/* ── ADD TO DASHBOARD — real API ── */}
                     <button
-                      onClick={() => addToDashboard(p, i)}
-                      disabled={addingPlant[i] || addedPlants[i]}
+                      onClick={() => addToDashboard(p)}
+                      disabled={addingPlant[p.id] || addedPlants[p.id]}
                       style={{
                         flex:1, padding:'9px', borderRadius:'50px', fontSize:'12px', fontWeight:'600',
-                        cursor: addedPlants[i] ? 'default' : 'pointer',
+                        cursor: addedPlants[p.id] ? 'default' : 'pointer',
                         fontFamily:"'DM Sans',sans-serif",
-                        background: addedPlants[i] ? 'var(--leaf)' : 'var(--text-hero)',
+                        background: addedPlants[p.id] ? 'var(--leaf)' : 'var(--text-hero)',
                         color:'#fff', border:'none',
-                        opacity: addingPlant[i] ? 0.7 : 1,
+                        opacity: addingPlant[p.id] ? 0.7 : 1,
                         transition:'background 0.3s',
                       }}>
-                      {addingPlant[i] ? 'Adding...' : addedPlants[i] ? '✅ Added!' : 'Add to dashboard'}
+                      {addingPlant[p.id] ? 'Adding...' : addedPlants[p.id] ? '✅ Added!' : 'I already have it'}
                     </button>
-                    <button style={{ flex:1, padding:'9px', borderRadius:'50px', fontSize:'12px', fontWeight:'600', cursor:'pointer', fontFamily:"'DM Sans',sans-serif", background:'transparent', color:'var(--text-body)', border:'1.5px solid var(--border)' }}>
-                      Add to cart
-                    </button>
+                    <PlantPurchaseAction plant={p} />
                   </div>
 
                   <button onClick={() => togglePlacement(i)} style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'10px 12px', borderRadius:'12px', cursor:'pointer', background:'var(--pill)', border:'1.5px solid var(--border)', width:'100%', fontFamily:"'DM Sans',sans-serif", fontSize:'12px', fontWeight:'600', color:'var(--accent)' }}>

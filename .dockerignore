@@ -1,0 +1,14 @@
+.git
+**/node_modules
+**/dist
+**/test-results
+**/playwright-report
+**/.env
+**/.env.*
+**/*.log
+**/__pycache__
+**/.venv
+ai/runs
+ai/models
+deploy/certificates
+deploy/backups

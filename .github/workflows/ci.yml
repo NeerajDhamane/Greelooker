@@ -22,3 +22,59 @@ jobs:
       - run: npm ci
       - run: npm exec --workspace @greelooker/frontend -- playwright install --with-deps chromium
       - run: npm run check
+      - run: node backend/scripts/generate-openapi.js --check
+  local-ai:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: local-test-password
+          POSTGRES_DB: greelooker_test
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      NODE_ENV: test
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: local-test-password
+      DB_NAME: greelooker_test
+      JWT_SECRET: integration-test-only-not-for-deployment
+      PHASE2_DISPOSABLE_DB: 'yes'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: ai/requirements-dev.txt
+      - run: npm ci
+      - run: python -m pip install -r ai/requirements-dev.txt
+      - run: node ai/training/generate_training_data.cjs
+      - run: python ai/training/train_recommender.py
+      - run: python -m unittest discover -s tests -v
+        working-directory: ai
+      - run: npm run db:migrate
+      - run: node backend/scripts/verify-ai.js
+      - run: node backend/scripts/verify-feedback.js
+      - run: node backend/scripts/verify-vision.js
+      - run: node backend/scripts/verify-phase2.js
+      - run: node backend/scripts/verify-acquisition.js
+      - run: node backend/scripts/verify-commerce.js
+      - run: node backend/scripts/verify-admin-notifications.js
+      - run: node backend/scripts/verify-care.js
+      - run: node backend/scripts/verify-rate-limits.js
+      - run: node backend/scripts/verify-launch-auth.js
+      - run: docker build -t greelooker-ai:ci ai
+      - run: docker build -t greelooker-api:ci -f backend/Dockerfile .
+      - run: docker run --rm --network host -e NODE_ENV -e DB_HOST -e DB_PORT -e DB_USER -e DB_PASSWORD -e DB_NAME greelooker-api:ci node backend/scripts/migrate.js
+      - run: docker build -t greelooker-render-ai:ci -f deploy/render-ai.Dockerfile .
+      - run: docker run --rm --entrypoint node greelooker-render-ai:ci -e "require.resolve('pg',{paths:['/app/backend']})"
+      - run: docker build -t greelooker-frontend:ci -f frontend/Dockerfile .
+      - run: docker run --rm -e PUBLIC_HOST=localhost greelooker-frontend:ci caddy validate --config /etc/caddy/Caddyfile

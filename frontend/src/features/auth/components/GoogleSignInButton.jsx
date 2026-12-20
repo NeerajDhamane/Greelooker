@@ -1,64 +1,52 @@
-import { useEffect, useRef } from 'react'
+import {useEffect,useRef} from 'react'
 import api from '../../../api/client'
 import toast from 'react-hot-toast'
 
-// Real "Sign in with Google" integration using Google Identity Services.
-// Renders Google's own button (styled as close to the app's pill/outline
-// look as GIS's config options allow) and, on success, sends the signed
-// ID token to the backend for verification (see authController.googleAuth).
-const GoogleSignInButton = ({ onAuth }) => {
-  const buttonRef = useRef(null)
-
-  useEffect(() => {
-    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID
-
-    if (!clientId) {
-      console.warn('VITE_GOOGLE_CLIENT_ID is not set — Google Sign-In is disabled.')
-      return
+let loading
+function loadGoogle(){
+  if(window.google?.accounts?.id)return Promise.resolve(window.google.accounts.id)
+  if(!loading)loading=new Promise((resolve,reject)=>{
+    const script=document.createElement('script')
+    script.src='https://accounts.google.com/gsi/client'
+    script.async=true
+    const timeout=setTimeout(()=>failed(),10000)
+    function failed(){
+      clearTimeout(timeout)
+      script.remove()
+      loading=null
+      reject(Error('Google sign-in unavailable'))
     }
-
-    const handleCredentialResponse = async (response) => {
-      try {
-        const res = await api.post('/auth/google', { credential: response.credential })
-        onAuth(res.data.data)
-      } catch (err) {
-        toast.error(err.response?.data?.message || 'Google sign-in failed. Please try again.')
-      }
+    script.onload=()=>{
+      clearTimeout(timeout)
+      if(window.google?.accounts?.id)resolve(window.google.accounts.id)
+      else failed()
     }
-
-    const initializeGoogle = () => {
-      if (!window.google?.accounts?.id || !buttonRef.current) return
-
-      window.google.accounts.id.initialize({
-        client_id: clientId,
-        callback: handleCredentialResponse,
-      })
-
-      window.google.accounts.id.renderButton(buttonRef.current, {
-        type: 'standard',
-        theme: 'outline',
-        size: 'large',
-        shape: 'pill',
-        text: 'continue_with',
-        width: 360,
-      })
-    }
-
-    // The GIS script loads async — if it's not ready yet, poll briefly.
-    if (window.google?.accounts?.id) {
-      initializeGoogle()
-    } else {
-      const interval = setInterval(() => {
-        if (window.google?.accounts?.id) {
-          clearInterval(interval)
-          initializeGoogle()
-        }
-      }, 100)
-      return () => clearInterval(interval)
-    }
-  }, [onAuth])
-
-  return <div ref={buttonRef} style={{ display: 'flex', justifyContent: 'center' }} />
+    script.onerror=failed
+    document.head.appendChild(script)
+  })
+  return loading
 }
 
-export default GoogleSignInButton
+export default function GoogleSignInButton({onAuth}){
+  const buttonRef=useRef(null)
+  const callbackRef=useRef(onAuth)
+  const clientId=import.meta.env.VITE_GOOGLE_CLIENT_ID
+  useEffect(()=>{callbackRef.current=onAuth},[onAuth])
+  useEffect(()=>{
+    if(!clientId||clientId.startsWith('your_'))return
+    let active=true
+    loadGoogle().then(identity=>{
+      if(!active||!buttonRef.current)return
+      identity.initialize({client_id:clientId,callback:async response=>{
+        if(!active)return
+        try{
+          const {data}=await api.post('/auth/google',{credential:response.credential})
+          if(active)callbackRef.current(data.data)
+        }catch(error){if(active)toast.error(error.response?.data?.message||'Google sign-in failed. Please try again.')}
+      }})
+      identity.renderButton(buttonRef.current,{type:'standard',theme:'outline',size:'large',shape:'pill',text:'continue_with',width:Math.min(360,buttonRef.current.clientWidth)})
+    }).catch(()=>{if(active)toast.error('Google sign-in is currently unavailable. You can use your phone number.')})
+    return ()=>{active=false}
+  },[clientId])
+  return clientId&&!clientId.startsWith('your_')?<div ref={buttonRef} style={{display:'flex',justifyContent:'center',width:'100%'}}/>:null
+}

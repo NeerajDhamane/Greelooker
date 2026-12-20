@@ -27,7 +27,7 @@ const UserBadge = ({ withLogout = false }) => {
         <div style={{ fontSize:'14px', fontWeight:'600', color:'var(--text-body)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
           {user.name}
         </div>
-        <div style={{ fontSize:'12px', color:'var(--text-muted)' }}>Free plan</div>
+        <div style={{ fontSize:'12px', color:'var(--text-muted)' }}>{user.role==='admin'?'Administrator':'My account'}</div>
       </div>
       {withLogout && (
         <button onClick={logout} title="Log out" style={{

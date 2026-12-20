@@ -22,7 +22,10 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .ruff_cache/
-ai/data/
+ai/data/*
+!ai/data/plants.json
+!ai/data/normalize.py
+!ai/data/README.md
 ai/models/
 ai/runs/
 
@@ -38,3 +41,7 @@ Thumbs.db
 # Patch delivery artifacts stay outside application source
 *.diff
 *.patch
+
+# Production certificates, dumps and local deployment credentials
+deploy/certificates/
+deploy/backups/

@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form'
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../useAuth'
 import toast from 'react-hot-toast'
 import api from '../../../api/client'
@@ -11,6 +11,7 @@ const Login = () => {
   const [loading, setLoading] = useState(false)
   const { login } = useAuth()
   const navigate  = useNavigate()
+  const location = useLocation()
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm()
 
@@ -21,10 +22,12 @@ const Login = () => {
       name:  data.name,
       phone: data.phone,
       token: data.token,
+      email: data.email,
+      role: data.role || 'customer',
     }
     login(userData)
     toast.success(`Welcome back, ${userData.name}! 🌿`)
-    navigate('/dashboard')
+    navigate(location.state?.returnTo==='/checkout'?'/checkout':'/dashboard')
   }
 
   // ── Phone + password submit ────────────────────────────────────
@@ -143,6 +146,7 @@ const Login = () => {
           </div>
 
           <GoogleSignInButton onAuth={handleAuthSuccess} />
+          <p style={{textAlign:"center",fontSize:13}}><Link to="/privacy">Privacy and data use</Link></p>
 
           {/* Register link */}
           <div style={{ textAlign:'center', fontSize:'14px', color:'var(--text-muted)' }}>

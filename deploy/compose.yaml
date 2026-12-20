@@ -1,0 +1,101 @@
+name: greelooker
+services:
+  migrate:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    command: ["node","backend/scripts/migrate.js"]
+    env_file: ${DEPLOY_ENV_FILE:-.env}
+    environment:
+      NODE_ENV: production
+      DB_SSL_MODE: verify-full
+    volumes:
+      - ./certificates:/etc/greelooker/certs:ro
+    restart: "no"
+    networks: [app]
+  backend:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    env_file: ${DEPLOY_ENV_FILE:-.env}
+    environment:
+      NODE_ENV: production
+      PORT: "5000"
+      TRUST_PROXY_HOPS: "1"
+      RATE_LIMIT_SHARED: "true"
+      DB_SSL_MODE: verify-full
+      AI_SERVICE_URL: http://ai:8000
+      AI_RECOMMENDER_ENABLED: "true"
+      AI_VISION_ENABLED: "true"
+    volumes:
+      - ./certificates:/etc/greelooker/certs:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      ai:
+        condition: service_healthy
+    restart: unless-stopped
+    stop_grace_period: 35s
+    networks: [app, inference]
+    security_opt: [no-new-privileges:true]
+  ai:
+    build: ../ai
+    environment:
+      GL_AI_TOKEN: ${GL_AI_TOKEN:?Set GL_AI_TOKEN}
+      GL_FEEDBACK_MODEL_DIR: /models
+    volumes:
+      - feedback-models:/models:ro
+    restart: unless-stopped
+    networks: [inference]
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+  feedback:
+    profiles: [learning]
+    build:
+      context: ..
+      dockerfile: deploy/feedback.Dockerfile
+    env_file: ${DEPLOY_ENV_FILE:-.env}
+    environment:
+      NODE_ENV: production
+      DB_SSL_MODE: verify-full
+      GL_FEEDBACK_MODEL_DIR: /models
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - feedback-models:/models
+      - ./certificates:/etc/greelooker/certs:ro
+    restart: unless-stopped
+    networks: [app]
+    security_opt: [no-new-privileges:true]
+  frontend:
+    build:
+      context: ..
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+        VITE_PRIVACY_CONTACT: ${PRIVACY_CONTACT:-}
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?Set PUBLIC_HOST}
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    restart: unless-stopped
+    networks: [app]
+    security_opt: [no-new-privileges:true]
+networks:
+  app:
+  inference:
+    internal: true
+volumes:
+  feedback-models:
+  caddy-data:
+  caddy-config:

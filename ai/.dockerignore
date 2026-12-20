@@ -1,0 +1,9 @@
+.venv
+__pycache__
+**/__pycache__
+models
+runs
+training
+tests
+data/*
+!data/plants.json

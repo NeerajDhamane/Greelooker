@@ -1,0 +1,41 @@
+{
+    auto_https disable_redirects
+    admin off
+}
+
+http://{$PUBLIC_HOST} {
+    redir https://{$PUBLIC_HOST}{uri} permanent
+}
+
+https://{$PUBLIC_HOST} {
+    encode zstd gzip
+    header {
+        Strict-Transport-Security "max-age=31536000"
+        X-Content-Type-Options nosniff
+        Referrer-Policy no-referrer
+        X-Frame-Options DENY
+        Cross-Origin-Opener-Policy same-origin-allow-popups
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+        -Server
+    }
+    @api path /api /api/* /health/live /health/ready
+    handle @api {
+        request_body {
+            max_size 6MB
+        }
+        reverse_proxy backend:5000
+    }
+    handle /assets/* {
+        root * /srv
+        header Cache-Control "public, max-age=31536000, immutable"
+        file_server
+    }
+    handle {
+        root * /srv
+        route {
+            try_files {path} /index.html
+            header /index.html Cache-Control "no-store"
+            file_server
+        }
+    }
+}

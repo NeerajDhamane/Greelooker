@@ -1,36 +1,50 @@
 const express = require('express')
 const cors = require('cors')
+const helmet = require('helmet')
 require('./config/env')
+const { getSecurityConfig } = require('./config/security')
 const { notFound, errorHandler } = require('./middleware/error-handler')
-const { generalLimiter } = require('./middleware/rate-limiters')
+const { generalLimiter, webhookLimiter } = require('./middleware/rate-limiters')
 
 const app = express()
+const { origins: allowedOrigins, trustProxyHops } = getSecurityConfig()
+app.set('trust proxy', trustProxyHops || false)
+app.use(require('./utils/logger').requestContext)
+app.use(helmet())
+const health=require('./middleware/health')
+app.get('/health/live',health.live)
+app.get('/health/ready',health.ready)
+
 
 // ── CORS ─────────────────────────────────────────────────────
 // Restricted to explicit allowed origin(s) instead of wide-open cors()
 // (Bug #21). Set CORS_ORIGIN in .env as a single origin or a
 // comma-separated list for multiple environments, e.g.:
 //   CORS_ORIGIN=http://localhost:5173,https://greelooker.example.com
-const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean)
-
 app.use(
   cors({
+    exposedHeaders: ['X-Request-ID'],
     origin: (origin, callback) => {
       // Allow non-browser requests (no Origin header, e.g. curl/Postman)
       if (!origin || allowedOrigins.includes(origin)) {
         return callback(null, true)
       }
-      return callback(new Error('Not allowed by CORS'))
+      const error = new Error('Origin not allowed')
+      error.status = 403
+      return callback(error)
     },
   })
 )
 
+// Razorpay signs the original request bytes. Register before JSON parsing.
+app.post('/api/orders/webhook', webhookLimiter, express.raw({type:'application/json',limit:'100kb'}), require('./modules/orders/orders.controller').webhook)
+
+app.post('/api/notifications/webhook', webhookLimiter, express.json({limit:'32kb'}), require('./modules/notifications/webhook'))
+
 // Middleware
+app.use('/api',generalLimiter)
 app.use(express.json())
-app.use(generalLimiter)
+
 
 // Test route
 app.get('/', (req, res) => {
@@ -39,6 +53,8 @@ app.get('/', (req, res) => {
 
 // Routes
 app.use('/api/auth', require('./modules/auth/auth.routes'))
+app.use('/api/admin', require('./modules/admin/admin.routes'))
+app.use('/api/notifications', require('./modules/notifications/notifications.routes'))
 app.use('/api/plants', require('./modules/plants/plants.routes'))
 app.use('/api/users', require('./modules/users/users.routes'))
 app.use('/api/orders', require('./modules/orders/orders.routes'))

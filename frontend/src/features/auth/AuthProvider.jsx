@@ -13,6 +13,9 @@ export const AuthProvider = ({ children }) => {
   }
 
   const logout = () => {
+    if (user?.id != null) {
+      try { sessionStorage.removeItem(`gl_chat_${user.id}`) } catch { /* Storage may be unavailable. */ }
+    }
     localStorage.removeItem('gl_user')
     setUser(null)
   }

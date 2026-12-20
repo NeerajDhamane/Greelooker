@@ -8,7 +8,7 @@ process.env.CORS_ORIGIN = 'http://localhost:5173'
 // Exercise real Express routing, auth, validators and response formatting.
 // Only the database boundary is replaced; no developer database is contacted.
 const plant = {
-  id: 1, name: 'Snake Plant', emoji: '🌿', care_level: 'low',
+  id: 1, name: 'Snake Plant', emoji: '🌿', care_level: 'low', water_freq: 'Every two weeks',
   light_requirement: 'low', humidity_preference: 'low', size_category: 'small',
   suitable_rooms: ['bedroom'], wind_tolerant: true,
 }
@@ -19,6 +19,11 @@ require.cache[dbFile] = {
   exports: {
     query: async (sql, params) => {
       queries.push({ sql, params })
+      if (/SELECT session_version FROM users/.test(sql)) return { rows: [{ session_version: 0 }] }
+      if (/INSERT INTO recommendation_requests/.test(sql)) return { rows: [{ id: '99' }] }
+      if (/SELECT EXISTS\(SELECT 1 FROM schema_migrations/.test(sql)) return { rows: [{ migrated: true }] }
+      if (/SELECT ai_learning_since FROM users/.test(sql)) return { rows: [{ ai_learning_since: null }] }
+      if (/WITH consent AS/.test(sql)) return { rows: [] }
       if (/FROM plants/.test(sql)) return { rows: [plant] }
       throw new Error('Unexpected database operation in migration smoke test')
     },
@@ -112,6 +117,28 @@ test('quiz and final chat recommendation share the relocated scoring engine', as
   assert.equal(chat.response.status, 200)
   assert.match(chat.data.data.reply, /Snake Plant.*98% match/)
   assert.equal(chat.data.data.flowState, null)
+  assert.deepEqual(chat.data.data.recommendations.map(({ id, name, score }) => ({ id, name, score })), [
+    { id: 1, name: 'Snake Plant', score: 98 },
+  ])
+})
+
+test('recommendation conversations can cancel and restart', async () => {
+  const flowState = { flow: 'recommend', step: 'floor', answers: { room: 'bedroom' } }
+  const send = message => request('/api/chat', { method: 'POST', authenticated: true, body: { message, flowState } })
+  const cancelled = await send('cancel')
+  assert.equal(cancelled.data.data.flowState, null)
+  const restarted = await send('start over')
+  assert.deepEqual(restarted.data.data.flowState, { flow: 'recommend', step: 'room', answers: {} })
+  const invalid = await send('I have 2 plants')
+  assert.deepEqual(invalid.data.data.flowState, flowState)
+})
+
+test('care questions recognize an unambiguous shortened plant name', async () => {
+  const result = await request('/api/chat', {
+    method: 'POST', authenticated: true, body: { message: 'How often should I water my snake?' },
+  })
+  assert.equal(result.response.status, 200)
+  assert.match(result.data.data.reply, /Snake Plant: Every two weeks/)
 })
 
 test('uncommitted chatbot greeting and validation remain available', async () => {
@@ -120,4 +147,14 @@ test('uncommitted chatbot greeting and validation remain available', async () =>
   assert.match(valid.data.data.reply, /Hey!/)
   const invalid = await request('/api/chat', { method: 'POST', authenticated: true, body: { message: '' } })
   assert.equal(invalid.response.status, 400)
+})
+
+test('health checks expose no database details and issue an independent request ID',async()=>{
+  const live=await request('/health/live',{headers:{'X-Request-ID':'caller-supplied'}})
+  assert.deepEqual(live.data,{status:'ok'})
+  assert.match(live.response.headers.get('x-request-id'),/^[a-f0-9-]{36}$/)
+  const ready=await request('/health/ready')
+  assert.equal(ready.response.status,200)
+  assert.deepEqual(ready.data,{status:'ready'})
+  assert.notEqual(live.response.headers.get('x-request-id'),ready.response.headers.get('x-request-id'))
 })

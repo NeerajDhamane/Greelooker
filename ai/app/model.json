@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "teacher": "rules-v2",
+  "catalog_sha256": "f56fd71abfbbebaccd0009ae178fe5dfbe5ac4207d57f3eaabb8f251b9d0991e",
+  "weights": [
+    20.8260869565,
+    10.8260869565,
+    0.8260869565,
+    -9.1739130435,
+    20.8260869565,
+    20.8260869565,
+    10.8260869565,
+    0.8260869565,
+    32.3043478261,
+    44.3043478261,
+    32.8695652174,
+    16.8695652174,
+    26.8695652174,
+    2.0,
+    -6.0,
+    -6.0,
+    -11.0,
+    50.0,
+    5.0,
+    10.0
+  ],
+  "evaluation": {
+    "mae": 0.0,
+    "top3_agreement": 1.0,
+    "ndcg_at_3": 1.0,
+    "held_out_queries": 64,
+    "held_out_labels": 4884
+  },
+  "training_queries": 256,
+  "training_labels": 19309,
+  "before_fine_tuning": {
+    "mae": 12.91052416052416,
+    "top3_agreement": 1.0,
+    "ndcg_at_3": 1.0,
+    "held_out_queries": 64,
+    "held_out_labels": 4884
+  },
+  "version": "gl-local-417cdc21245330ad"
+}

@@ -3,39 +3,31 @@ import Sidebar from '../../../components/Sidebar'
 import { useAuth } from '../../auth/useAuth'
 import api from '../../../api/client'
 import toast from 'react-hot-toast'
+import GrowingConditions from './GrowingConditions'
+import AiConsent from './AiConsent'
+import NotificationPreferences from '../../notifications/NotificationPreferences'
+import { Link } from 'react-router-dom'
 
 const Settings = () => {
   const { user, logout, updateUser } = useAuth()
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768)
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
 
   // Profile fields
   const [name,  setName]  = useState(user?.name  || '')
-  const [phone, setPhone] = useState(user?.phone || '')
+  const phone=user?.phone||''
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
 
-  // Notification toggles
-  const [notifs, setNotifs] = useState({
-    waterReminder:   true,
-    fertReminder:    true,
-    seasonalTips:    true,
-    weeklyReport:    false,
-    promotions:      false,
-  })
-
   useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth <= 768)
+    const handleResize = () => setIsMobile(window.innerWidth < 768)
     window.addEventListener('resize', handleResize)
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
-  const toggleNotif = (key) =>
-    setNotifs(prev => ({ ...prev, [key]: !prev[key] }))
-
   const handleSave = async () => {
     setSaving(true)
     try {
-      const res = await api.put('/users/profile', { name, phone })
+      const res = await api.put('/users/profile', { name })
       // Refresh the cached identity so Navbar/Sidebar reflect the change
       // immediately, without needing a logout/login cycle.
       updateUser({ name: res.data.data.name, phone: res.data.data.phone })
@@ -102,9 +94,9 @@ const Settings = () => {
             <Field label="Phone number">
               <input
                 value={phone}
-                onChange={e => setPhone(e.target.value)}
+                readOnly
                 style={{ ...inputStyle, color:'var(--text-muted)' }}
-                placeholder="+91 XXXXX XXXXX"
+                placeholder="Verify a mobile number in notification settings"
               />
             </Field>
 
@@ -129,37 +121,17 @@ const Settings = () => {
           </div>
         </Section>
 
-        {/* ── NOTIFICATIONS ── */}
-        <Section label="🔔 Notifications">
-          <div style={{ display:'flex', flexDirection:'column', gap:'0' }}>
+        <Section label="Growing conditions"><GrowingConditions /></Section>
+        <Section label="AI and privacy"><AiConsent /></Section>
 
-            {[
-              { key:'waterReminder', label:'Watering reminders',   sub:'Daily alerts when your plants need water' },
-              { key:'fertReminder',  label:'Fertiliser reminders', sub:'Alerts on scheduled fertilisation days' },
-              { key:'seasonalTips',  label:'Seasonal tips',        sub:'Monthly care tips based on Mumbai weather' },
-              { key:'weeklyReport',  label:'Weekly plant report',   sub:'Summary of your plant health every Sunday' },
-              { key:'promotions',    label:'Offers & promotions',   sub:'Deals on plants, pots and accessories' },
-            ].map((item, i, arr) => (
-              <div key={item.key}>
-                <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:'16px', padding:'14px 0' }}>
-                  <div style={{ flex:1, minWidth:0 }}>
-                    <div style={{ fontSize:'14px', fontWeight:'600', color:'var(--text-hero)' }}>{item.label}</div>
-                    <div style={{ fontSize:'12px', color:'var(--text-muted)', marginTop:'2px' }}>{item.sub}</div>
-                  </div>
-                  <Toggle on={notifs[item.key]} onToggle={() => toggleNotif(item.key)} />
-                </div>
-                {i < arr.length - 1 && <Divider />}
-              </div>
-            ))}
-
-          </div>
-        </Section>
+        <Section label="🔔 Notifications"><NotificationPreferences /></Section>
+        {user?.role==='admin'&&<Section label="Administration"><Link to="/admin">Open admin dashboard</Link></Section>}
 
         {/* ── ACCOUNT SECTION ── */}
         <Section label="⚙️ Account">
           <div style={{ display:'flex', flexDirection:'column', gap:'0' }}>
 
-            <AccountRow label="App version"   value="v1.0.0 — Week 2" />
+            <AccountRow label="App version"   value="1.0.0" />
             <Divider />
             <AccountRow label="Logged in as"  value={phone} />
             <Divider />
@@ -219,24 +191,6 @@ const AccountRow = ({ label, value }) => (
   <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'14px 0' }}>
     <span style={{ fontSize:'14px', color:'var(--text-body)' }}>{label}</span>
     <span style={{ fontSize:'13px', color:'var(--text-muted)', fontWeight:'600' }}>{value}</span>
-  </div>
-)
-
-const Toggle = ({ on, onToggle }) => (
-  <div onClick={onToggle} style={{
-    width:'44px', height:'24px', borderRadius:'50px', flexShrink:0,
-    background: on ? 'var(--accent)' : 'var(--border)',
-    position:'relative', cursor:'pointer',
-    transition:'background 0.25s',
-  }}>
-    <div style={{
-      position:'absolute', top:'3px',
-      left: on ? '23px' : '3px',
-      width:'18px', height:'18px', borderRadius:'50%',
-      background:'#fff',
-      transition:'left 0.25s',
-      boxShadow:'0 1px 4px rgba(0,0,0,0.15)',
-    }} />
   </div>
 )
 

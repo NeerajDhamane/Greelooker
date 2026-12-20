@@ -1,0 +1,47 @@
+.gl-chat-widget {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.gl-chat-trigger {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--text-hero);
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 4px 18px rgba(26, 46, 26, .2);
+}
+
+.gl-chat-window {
+  width: min(380px, calc(100vw - 32px));
+  height: min(520px, calc(100dvh - 120px));
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  background: var(--bg);
+  box-shadow: 0 8px 32px rgba(26, 46, 26, .2);
+}
+
+.gl-chat-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; color: var(--text-hero); }
+.gl-chat-header button { background: none; border: 0; color: inherit; cursor: pointer; display: grid; place-items: center; }
+.gl-chat-unread { position: absolute; top: 3px; right: 3px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.gl-chat-widget button:focus-visible, .gl-chat-widget input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 768px) {
+  .gl-chat-widget { right: 16px; bottom: 16px; }
+  .gl-chat-above-nav { bottom: 76px; }
+  .gl-chat-window { height: min(520px, calc(100dvh - 160px)); }
+}

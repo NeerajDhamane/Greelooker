@@ -1,18 +1,8 @@
 const { Pool } = require('pg')
-
 require('./env')
+const {getDatabaseConfig}=require('./database-config')
+const {log}=require('../utils/logger')
 
-const pool = process.env.DATABASE_URL
-  ? new Pool({
-      connectionString: process.env.DATABASE_URL,
-      ssl: { rejectUnauthorized: false },
-    })
-  : new Pool({
-      user:     process.env.DB_USER,
-      host:     process.env.DB_HOST,
-      database: process.env.DB_NAME,
-      password: process.env.DB_PASSWORD,
-      port:     process.env.DB_PORT,
-    })
-
-module.exports = pool
+const pool=new Pool(getDatabaseConfig())
+pool.on('error',()=>log('error','database_idle_connection_error'))
+module.exports=pool

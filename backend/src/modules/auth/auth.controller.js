@@ -5,25 +5,32 @@ const crypto = require('crypto')
 const { OAuth2Client } = require('google-auth-library')
 const asyncHandler = require('../../middleware/async-handler')
 const { ok, fail } = require('../../utils/api-response')
+const {queuePasswordReset}=require('../notifications/notification.service')
+const {normalizePhone}=require('../notifications/provider')
+const {transaction}=require('../../config/transaction')
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID)
 
 // ── Generate JWT ──────────────────────────────────────────────
-const generateToken = (id) =>
-  jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '7d' })
+const generateToken = (id, sessionVersion=0) =>
+  jwt.sign({ id, sv:sessionVersion }, process.env.JWT_SECRET, { expiresIn: '7d' })
 
 const publicUser = (user) => ({
   id: user.id,
   name: user.name,
   phone: user.phone,
   email: user.email,
+  role: user.role || 'customer',
 })
 
 // ── REGISTER ─────────────────────────────────────────────────
 const register = asyncHandler(async (req, res) => {
-  const { name, phone, password } = req.body
+  const { name, password } = req.body
+  const canonical=normalizePhone(req.body.phone)
+  if(!canonical)return fail(res,400,'Enter a valid Indian mobile number')
+  const phone=canonical.slice(2)
 
-  const exists = await pool.query('SELECT id FROM users WHERE phone = $1', [phone])
+  const exists = await pool.query('SELECT id FROM users WHERE phone=ANY($1::text[]) OR verified_phone=$2',[[phone,canonical,'+'+canonical],canonical])
   if (exists.rows.length > 0) {
     return fail(res, 400, 'Phone already registered')
   }
@@ -31,22 +38,25 @@ const register = asyncHandler(async (req, res) => {
   const hashed = await bcrypt.hash(password, 10)
 
   const result = await pool.query(
-    'INSERT INTO users (name, phone, password) VALUES ($1, $2, $3) RETURNING id, name, phone, email',
+    'INSERT INTO users (name, phone, password) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING RETURNING id, name, phone, email, role, session_version',
     [name, phone, hashed]
   )
 
   const user = result.rows[0]
+  if(!user)return fail(res,400,'Phone already registered')
 
-  ok(res, { ...publicUser(user), token: generateToken(user.id) }, 201)
+  ok(res, { ...publicUser(user), token: generateToken(user.id,user.session_version) }, 201)
 })
 
 // ── LOGIN ─────────────────────────────────────────────────────
 const login = asyncHandler(async (req, res) => {
   const { phone, password } = req.body
 
-  const result = await pool.query('SELECT * FROM users WHERE phone = $1', [phone])
+  const canonical=normalizePhone(phone)
+  const candidates=canonical?[phone,canonical.slice(2),canonical,'+'+canonical]:[phone]
+  const result = await pool.query('SELECT * FROM users WHERE phone=ANY($1::text[])',[candidates])
 
-  if (result.rows.length === 0) {
+  if (result.rows.length !== 1) {
     return fail(res, 401, 'Invalid phone or password')
   }
 
@@ -62,7 +72,7 @@ const login = asyncHandler(async (req, res) => {
     return fail(res, 401, 'Invalid phone or password')
   }
 
-  ok(res, { ...publicUser(user), token: generateToken(user.id) })
+  ok(res, { ...publicUser(user), token: generateToken(user.id,user.session_version) })
 })
 
 // ── GOOGLE SIGN-IN ─────────────────────────────────────────────
@@ -72,6 +82,7 @@ const login = asyncHandler(async (req, res) => {
 // only used to prove identity, our app's session is still our own JWT.
 const googleAuth = asyncHandler(async (req, res) => {
   const { credential } = req.body
+  if(!process.env.GOOGLE_CLIENT_ID)return fail(res,503,'Google sign-in is unavailable')
 
   let payload
   try {
@@ -85,76 +96,45 @@ const googleAuth = asyncHandler(async (req, res) => {
   }
 
   const { sub: googleId, email, name } = payload
+  const verifiedEmail = payload.email_verified === true ? email : null
 
-  // 1. Already linked to this Google account?
-  let result = await pool.query('SELECT * FROM users WHERE google_id = $1', [googleId])
-
-  // 2. Existing account with the same email (password-based) — link it.
-  if (result.rows.length === 0 && email) {
-    result = await pool.query('SELECT * FROM users WHERE email = $1', [email])
-    if (result.rows.length > 0) {
-      result = await pool.query(
-        'UPDATE users SET google_id = $1 WHERE id = $2 RETURNING *',
-        [googleId, result.rows[0].id]
-      )
+  if (!googleId) return fail(res,401,'Invalid Google credential')
+  // Only a verified provider subject identifies an already linked account.
+  // A matching email alone is insufficient to take control of another account.
+  const user = await transaction(async client => {
+    await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',['google:'+googleId])
+    const existing=(await client.query('SELECT * FROM users WHERE google_id=$1',[googleId])).rows[0]
+    if(existing)return existing
+    if(verifiedEmail){
+      await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',['google-email:'+verifiedEmail.toLowerCase()])
+      const collision=await client.query('SELECT id FROM users WHERE lower(email)=lower($1)',[verifiedEmail])
+      if(collision.rows.length)return null
     }
-  }
-
-  // 3. Brand new user.
-  if (result.rows.length === 0) {
-    result = await pool.query(
-      `INSERT INTO users (name, email, google_id)
-       VALUES ($1, $2, $3) RETURNING *`,
-      [name || 'GreeLooker User', email || null, googleId]
-    )
-  }
-
-  const user = result.rows[0]
-  ok(res, { ...publicUser(user), token: generateToken(user.id) })
+    return (await client.query(
+      'INSERT INTO users(name,email,google_id) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING RETURNING *',
+      [String(name||'GreeLooker User').slice(0,100),verifiedEmail||null,googleId]
+    )).rows[0]||null
+  })
+  if(!user)return fail(res,409,'An account with this email already exists. Sign in using your existing method.')
+  ok(res, { ...publicUser(user), token: generateToken(user.id,user.session_version) })
 })
 
 // ── FORGOT PASSWORD ────────────────────────────────────────────
-// NOTE: this app has no SMS/email provider configured yet. The reset
-// token is generated and stored exactly as it would be in a real flow,
-// but "delivery" is a console.log stand-in for now, plus the raw link is
-// returned directly in the response — ONLY outside production — so the
-// flow is fully testable locally. Swap the block marked below for a
-// real provider (Twilio/SendGrid/etc.) when one is available.
 const forgotPassword = asyncHandler(async (req, res) => {
-  const { phone } = req.body
-
-  const result = await pool.query('SELECT id FROM users WHERE phone = $1', [phone])
-
-  // Always respond with the same generic message whether or not the
-  // phone exists, so this endpoint can't be used to enumerate accounts.
-  const genericMessage = 'If that phone number is registered, a reset link has been generated.'
-
-  if (result.rows.length === 0) {
-    return ok(res, { message: genericMessage })
-  }
-
-  const userId = result.rows[0].id
-
-  const rawToken = crypto.randomBytes(32).toString('hex')
-  const hashedToken = crypto.createHash('sha256').update(rawToken).digest('hex')
-  const expires = new Date(Date.now() + 15 * 60 * 1000) // 15 minutes
-
-  await pool.query(
-    'UPDATE users SET password_reset_token = $1, password_reset_expires = $2 WHERE id = $3',
-    [hashedToken, expires, userId]
-  )
-
-  // ── Stand-in for a real SMS/email provider ──
-  const resetLink = `${process.env.CORS_ORIGIN?.split(',')[0] || 'http://localhost:5173'}/reset-password?token=${rawToken}`
-  console.log(`[password reset] link for user ${userId}: ${resetLink}`)
-  // ── end stand-in ──
-
-  const responseData = { message: genericMessage }
-  if (process.env.NODE_ENV !== 'production') {
-    responseData.devResetLink = resetLink // remove once a real provider sends this instead
-  }
-
-  ok(res, responseData)
+  const {phone}=req.body
+  const message='If that phone number is registered, reset instructions will be sent when delivery is available.'
+  if(await queuePasswordReset(phone))return ok(res,{message})
+  // The provider can be disabled in local development. Only that explicit
+  // environment can return a development reset link.
+  if(process.env.NODE_ENV!=='development')return ok(res,{message})
+  const {rows}=await pool.query('SELECT id FROM users WHERE phone = $1',[phone])
+  if(!rows.length)return ok(res,{message})
+  const rawToken=crypto.randomBytes(32).toString('hex')
+  const hashedToken=crypto.createHash('sha256').update(rawToken).digest('hex')
+  const expires=new Date(Date.now()+15*60_000)
+  await pool.query('UPDATE users SET password_reset_token = $1, password_reset_expires = $2 WHERE id = $3',[hashedToken,expires,rows[0].id])
+  const origin=process.env.CORS_ORIGIN?.split(',')[0].trim()||'http://localhost:5173'
+  ok(res,{message,devResetLink:origin+'/reset-password?token='+rawToken})
 })
 
 // ── RESET PASSWORD ────────────────────────────────────────────
@@ -174,18 +154,18 @@ const resetPassword = asyncHandler(async (req, res) => {
 
   const hashed = await bcrypt.hash(password, 10)
 
-  await pool.query(
-    'UPDATE users SET password = $1, password_reset_token = NULL, password_reset_expires = NULL WHERE id = $2',
-    [hashed, result.rows[0].id]
+  const changed=await pool.query(
+    'UPDATE users SET password=$1,password_reset_token=NULL,password_reset_expires=NULL,session_version=session_version+1 WHERE id=$2 AND password_reset_token=$3 AND password_reset_expires>now()',
+    [hashed,result.rows[0].id,hashedToken]
   )
-
+  if(!changed.rowCount)return fail(res,400,'Reset link is invalid or has expired')
   ok(res, { message: 'Password updated. You can now log in.' })
 })
 
 // ── ME (get logged in user) ───────────────────────────────────
 const getMe = asyncHandler(async (req, res) => {
   const result = await pool.query(
-    'SELECT id, name, phone, email, created_at FROM users WHERE id = $1',
+    'SELECT id, name, phone, email, role, created_at FROM users WHERE id = $1',
     [req.user.id]
   )
 

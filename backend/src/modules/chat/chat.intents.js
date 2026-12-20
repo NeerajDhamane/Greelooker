@@ -33,12 +33,18 @@ const INTENT_PRIORITY = [
   'WATERING_FAQ', 'LIGHT_FAQ', 'HELP', 'THANKS', 'GREETING',
 ]
 
+// Match whole words and phrases so short greetings do not match inside names.
+const hasPhrase = (text, phrase) => {
+  const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`(?:^|[^a-z0-9])${escaped}(?=$|[^a-z0-9])`, 'i').test(text)
+}
+
 const classifyIntent = (message) => {
   const text = message.toLowerCase().trim()
 
   for (const intentName of INTENT_PRIORITY) {
     const keywords = INTENTS[intentName]
-    if (keywords.some((kw) => text.includes(kw))) {
+    if (keywords.some((kw) => hasPhrase(text, kw))) {
       return intentName
     }
   }
@@ -94,15 +100,15 @@ const CITY_KEYWORDS = {
 const extractFromKeywords = (message, keywordMap) => {
   const text = message.toLowerCase()
   for (const [value, keywords] of Object.entries(keywordMap)) {
-    if (keywords.some((kw) => text.includes(kw))) return value
+    if (keywords.some((kw) => hasPhrase(text, kw))) return value
   }
   return null
 }
 
 const extractFloor = (message) => {
-  const match = message.match(/(\d+)/)
-  if (match) return parseInt(match[1], 10)
-  if (/ground/i.test(message)) return 0
+  if (/^(?:ground(?: floor)?|zero)$/i.test(message.trim())) return 0
+  const match = message.trim().match(/^(\d{1,3})(?:st|nd|rd|th)?(?:\s+floor)?$/i)
+  if (match && Number(match[1]) <= 100) return Number(match[1])
   return null
 }
 
@@ -112,10 +118,10 @@ const extractRecommendField = (field, message) => {
     case 'sun':   return extractFromKeywords(message, SUN_KEYWORDS)
     case 'size':  return extractFromKeywords(message, SIZE_KEYWORDS)
     case 'area':  return extractFromKeywords(message, AREA_KEYWORDS)
-    case 'city':  return extractFromKeywords(message, CITY_KEYWORDS) || 'other'
+    case 'city':  return extractFromKeywords(message, CITY_KEYWORDS) || (/^[a-z][a-z .'-]{1,59}$/i.test(message.trim()) ? 'other' : null)
     case 'floor': return extractFloor(message)
     default:      return null
   }
 }
 
-module.exports = { classifyIntent, extractRecommendField }
+module.exports = { classifyIntent, extractRecommendField, hasPhrase }

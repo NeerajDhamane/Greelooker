@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api from '../../../api/client'
+import { useAuth } from '../useAuth'
 import { BRAND_NAME } from '../../../config/brand'
 
 const ResetPassword = () => {
@@ -10,6 +11,7 @@ const ResetPassword = () => {
   const token    = searchParams.get('token')
   const [loading, setLoading] = useState(false)
   const navigate  = useNavigate()
+  const {logout}=useAuth()
 
   const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm()
   const password = watch('password')
@@ -22,6 +24,7 @@ const ResetPassword = () => {
         password:        formData.password,
         confirmPassword: formData.confirmPassword,
       })
+      logout()
       toast.success('Password updated! Please log in.')
       navigate('/login')
     } catch (err) {

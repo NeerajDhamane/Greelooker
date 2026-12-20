@@ -23,6 +23,8 @@ const Register = () => {
       name:  data.name,
       phone: data.phone,
       token: data.token,
+      email: data.email,
+      role: data.role || 'customer',
     }
     login(userData)
     toast.success(`Welcome to ${BRAND_NAME}, ${welcomeName || userData.name}! 🌱`)
@@ -211,6 +213,7 @@ const Register = () => {
           </div>
 
           <GoogleSignInButton onAuth={(data) => handleAuthSuccess(data)} />
+          <p style={{textAlign:"center",fontSize:13}}>Read our <Link to="/privacy">privacy and data use notice</Link>.</p>
 
           {/* Login link */}
           <div style={{ textAlign:'center', fontSize:'14px', color:'var(--text-muted)' }}>
