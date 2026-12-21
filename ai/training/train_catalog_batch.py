@@ -1,5 +1,6 @@
 """Extend the local DINO classifier in independently gated, cumulative batches."""
 import argparse
+import hashlib
 from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
@@ -14,19 +15,63 @@ from torch import nn
 
 from train_catalog_primary import DATA, ROOT, embeddings, rates, sha
 from train_catalog_vision import split_manifest, select_thresholds, extension_predictions, species_metrics
+from calibrate_catalog_consensus import evidence, predictions
 from app.vision_service import VisionModel, extension_version, manifest_digest, preprocess
 
 
-def incumbent_guesses(model, rows, labels):
-    def predict(row):
-        raw = (DATA / row['file']).read_bytes()
-        tensor = preprocess(raw, 'image/jpeg')
-        result = model.extension_prediction(tensor) if tensor is not None else None
-        return labels.index(result['scientific_name']) if result else -1
+def incumbent_guesses(model, rows, labels, features, graph, cache):
+    """Reuse verified encoder features and legacy logits across successive heads."""
+    base = model.report
+    report = model.extension_report
+    identity = base['model_sha256']
+    saved = {}
+    if cache.exists():
+        with np.load(cache, allow_pickle=False) as data:
+            if str(data['model']) == identity:
+                saved = dict(zip(data['hashes'].tolist(), data['logits']))
 
+    def legacy_scores(row):
+        raw = (DATA / row['file']).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != row['sha256']:
+            raise ValueError('Source image checksum mismatch')
+        tensor = preprocess(raw, 'image/jpeg')
+        if tensor is None:
+            raise ValueError('Blank photo in training manifest')
+        return model.session.run(['logits'], {'image': tensor})[0][0]
+
+    missing = [row for row in rows if row['sha256'] not in saved]
     with ThreadPoolExecutor(max_workers=6) as workers:
-        guesses = list(workers.map(predict, rows))
-    return np.asarray(guesses)
+        for row, logits in zip(missing, workers.map(legacy_scores, missing)):
+            saved[row['sha256']] = logits
+    if missing:
+        temporary = cache.with_suffix('.tmp.npz')
+        np.savez_compressed(temporary, model=identity, hashes=np.asarray(list(saved)),
+                            logits=np.asarray(list(saved.values())))
+        temporary.replace(cache)
+
+    weights = {item.name: numpy_helper.to_array(item) for item in graph.graph.initializer}
+    matrix = features.numpy()
+    scores = matrix @ weights['catalog_head_weight'] + weights['catalog_head_bias']
+    legacy = np.asarray([saved[row['sha256']] for row in rows])
+    initial = predictions(evidence(scores, legacy, report, base), report, base,
+                          report['thresholds'], report['legacy_consensus'], report['legacy_fallback'])
+    guesses = np.asarray([labels.index(report['labels'][index]) if index >= 0 else -1 for index in initial])
+    for batch in report.get('batches', []):
+        output = batch['output']
+        scores = matrix @ weights[output+'_weight'] + weights[output+'_bias']
+        accepted = extension_predictions(scores, guesses, batch['labels'], batch['temperature'], batch['thresholds'])
+        for index, label in enumerate(batch['labels']):
+            guesses[accepted == index] = labels.index(label)
+
+    # Keep the fast evaluator aligned with the actual serving policy. The full
+    # held-out set is subsequently replayed through the exported ONNX runtime.
+    for index in np.linspace(0, len(rows)-1, min(30, len(rows)), dtype=int):
+        row = rows[index]
+        result = model.extension_prediction(preprocess((DATA / row['file']).read_bytes(), 'image/jpeg'))
+        actual = labels.index(result['scientific_name']) if result else -1
+        if actual != guesses[index]:
+            raise RuntimeError('Cached classifier decisions differ from the runtime')
+    return guesses
 
 
 def main():
@@ -64,10 +109,11 @@ def main():
     backbone = args.cache / 'backbone-int8.onnx'
     x, y = embeddings(backbone, splits['train'], args.cache / 'embeddings.npz', labels)
     xv, yv = embeddings(backbone, splits['validation'], args.cache / 'single-embeddings.npz', labels, 1)
-    print('Replaying incumbent validation predictions', flush=True)
-    base_val = incumbent_guesses(incumbent, splits['validation'], labels)
-    head = nn.Linear(x.shape[1], len(labels))
     graph = onnx.load(args.incumbent / 'catalog-extension/catalog-extension.onnx')
+    legacy_cache = args.cache / 'legacy-logits.npz'
+    print('Replaying incumbent validation predictions', flush=True)
+    base_val = incumbent_guesses(incumbent, splits['validation'], labels, xv, graph, legacy_cache)
+    head = nn.Linear(x.shape[1], len(labels))
     optimizer = torch.optim.AdamW(head.parameters(), lr=.003, weight_decay=.01)
     counts = torch.bincount(y, minlength=len(labels)).float()
     weights = (counts.mean()/counts).sqrt()
@@ -89,7 +135,7 @@ def main():
     head.load_state_dict(state)
     xt, yt = embeddings(backbone, splits['test'], args.cache / 'single-embeddings.npz', labels, 1)
     print('Replaying incumbent held-out predictions', flush=True)
-    base_test = incumbent_guesses(incumbent, splits['test'], labels)
+    base_test = incumbent_guesses(incumbent, splits['test'], labels, xt, graph, legacy_cache)
     with torch.no_grad():
         scores = head(xt).numpy()
     targets = yt.numpy()

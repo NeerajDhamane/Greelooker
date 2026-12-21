@@ -388,7 +388,7 @@ python ai/training/verify_legacy_audit.py --directory ai/runs/catalog-next --man
 python ai/training/package_catalog_vision.py --candidate ai/runs/catalog-next/catalog-extension --audit ai/runs/catalog-next/independent-replay.json --audit-manifest ai/app/vision/catalog-extension/independent-manifest.json --out ai/runs/catalog-next-package
 ```
 
-The acquisition checkpoint and feature caches remain local. Use
+The acquisition checkpoint, encoder features and checksum-keyed legacy-logit caches remain local. The cached decision evaluator is checked against actual ONNX predictions before the full held-out replay. Use
 `--retry-insufficient` for previously attempted species with inadequate
 independent licensed photos. For hundreds of taxa, use licensed bulk data
 exports. Species-level evidence must never be used to claim a cultivar identity.
