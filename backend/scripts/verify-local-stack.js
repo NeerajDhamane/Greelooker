@@ -74,7 +74,7 @@ async function verify() {
     assert.ok(!direct.some(plant=>low.some(other=>other.id===plant.id)), 'Low-light and direct-sun candidates must not overlap')
     const vision = await call('/plants/identify/info')
     assert.equal(vision.status,'ready')
-    assert.ok(vision.species.length>=23)
+    assert.ok(vision.species.length>=37)
     const identified = await call('/plants/identify','POST',fs.readFileSync('/fixtures/747.jpg'),'image/jpeg')
     assert.equal(identified.status,'identified')
     assert.equal(identified.predictions[0].scientificName,'Psidium guajava')
@@ -83,6 +83,18 @@ async function verify() {
       assert.equal(prediction.status,'identified')
       assert.equal(prediction.predictions[0].scientificName,fixture.scientificName)
       assert.ok(prediction.predictions[0].plantId,'Expected exact catalog match')
+    }
+    for (const fixture of JSON.parse(fs.readFileSync('/fixtures/batch-fixtures.json','utf8'))) {
+      const result = await call('/plants/identify','POST',fs.readFileSync('/fixtures/'+fixture.file),'image/jpeg')
+      assert.equal(result.status,'identified')
+      const prediction = result.predictions[0]
+      assert.equal(prediction.scientificName,fixture.scientificName)
+      const matches = await pool.query('SELECT id FROM plants WHERE lower(scientific_name)=lower($1)', [fixture.scientificName])
+      if (matches.rows.length===1) assert.equal(prediction.plantId,matches.rows[0].id)
+      else {
+        assert.equal(prediction.plantId,null,'Species-level evidence cannot identify a specific cultivar')
+        assert.equal(prediction.purchaseAvailable,false)
+      }
     }
     const unknown = await call('/plants/identify','POST',fs.readFileSync('/fixtures/1657.jpg'),'image/jpeg')
     assert.equal(unknown.status,'unknown')
