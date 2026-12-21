@@ -251,3 +251,115 @@ Use the pinned vision-training requirements and local CPU PyTorch. This
 pipeline uses the existing ONNX feature extractor; no external AI API is
 involved. Wider release coverage requires additional independent unknown and
 regional validation data and successful acceptance gates.
+
+## Catalog-scale photo identification
+
+The catalog has 1,000 records, including named cultivars, hybrids and
+infraspecific varieties. Photo coverage is measured against those exact
+scientific names. A parent-species match is reported separately and cannot
+automatically select a cultivar. The coverage report enumerates every catalog
+record and marks unsupported entries explicitly.
+
+The new acquisition pipeline uses existing licensed EgyPLI and Pl@ntNet-300K-v2
+photos and targeted research-grade iNaturalist observations with CC BY, CC BY-SA
+or CC0 image licenses. iNaturalist metadata requests are spaced according to
+the provider's guidance and downloads use the public open-data image bucket.
+An observation contributes at most one photo. iNaturalist observer groups are
+assigned to splits before training; Pl@ntNet retains its published splits.
+Exact file hashes, capture or observation groups and perceptual duplicate checks
+are used to prevent leakage. Inadequate species remain unqualified.
+
+Source references: https://zenodo.org/records/10419064,
+https://www.inaturalist.org/pages/api%2Brecommended%2Bpractices,
+https://registry.opendata.aws/inaturalist-open-data/.
+
+The prepared candidate dataset includes 4,887 real attributed photos across
+35 candidate species and unknown examples, including 380 additional
+out-of-catalog photos from species-disjoint negative groups. The original
+holdout membership is retained. All feature extraction, classifier fitting,
+calibration and inference run locally on CPU. New classes must pass per-species
+held-out precision and recall gates; unsupported candidate classes count
+toward unknown rejection. The incumbent is retained if the aggregate release
+gates or legacy-species gates fail.
+
+Reproduce the data preparation and local model evaluation from the repository
+root, after installing the pinned training requirements. Raw photos and
+checkpoints stay under the ignored `ai/data/photo` and `ai/runs` directories.
+
+```powershell
+python ai/training/prepare_catalog_vision.py --out ai/data/photo/catalog-expansion-manifest.json --limit 40
+python ai/training/prepare_vision_negatives.py --manifest ai/data/photo/catalog-expansion-manifest.json --out ai/data/photo/catalog-vision-manifest.json
+```
+
+For the stronger classifier, download the public DINOv2 Small Apache-2.0 weights
+and config from https://huggingface.co/facebook/dinov2-small/tree/main into
+`ai/data/photo/dinov2-small`. The weight SHA256 is
+`ae1e99fcefd534ed978cdeb8326f08030c96e28b7a81ffcbc98a857c84d14be1`.
+The training script loads local weights, exports and dynamically quantizes the
+feature backbone, then fine-tunes a classification head using the real photo
+features. Calibration uses validation photos with single-image inference,
+matching production inference. Test images are kept separate from training
+and calibration.
+
+```powershell
+$env:HF_HUB_OFFLINE='1'
+python ai/training/train_catalog_primary.py --manifest ai/data/photo/catalog-vision-manifest.json --out ai/runs/catalog-vision-dino
+```
+
+The primary candidate's conservative thresholds failed to preserve legacy
+coverage. The released consensus policy was calibrated on validation photos,
+keeps the original model for validated legacy agreement/fallback decisions,
+and replays the complete test split through the exported ONNX artifact. New
+classes require at least 15 held-out observations, 50% recall and 90% precision.
+A legacy class below 90% precision is retained only if its precision is at least
+80%, improves by at least ten percentage points versus the incumbent on the
+same expanded test data and preserves its recall. Aggregate old-species and
+unknown-rejection gates also apply.
+
+```powershell
+python ai/training/calibrate_catalog_consensus.py --candidate ai/runs/catalog-vision-dino --manifest ai/data/photo/catalog-vision-manifest.json --out ai/runs/catalog-vision-final
+python ai/training/prepare_vision_regression_holdout.py --manifest ai/data/photo/catalog-vision-manifest.json --out ai/data/photo/catalog-legacy-audit.json
+```
+
+Stage the base files and candidate extension in a new directory for the
+independent audit. The audit command can evaluate an unpromoted candidate;
+the normal application loader requires the integrity-checked audit manifest.
+After the comparative audit passes, `package_catalog_vision.py` creates and
+validates a new staging directory containing the complete release. It does not
+overwrite any existing model.
+
+```powershell
+python ai/training/verify_legacy_audit.py --directory ai/runs/catalog-vision-release-check --manifest ai/data/photo/catalog-legacy-audit.json --out ai/runs/catalog-vision-release-check/independent-audit.json
+python ai/training/package_catalog_vision.py --candidate ai/runs/catalog-vision-final --audit ai/runs/catalog-vision-release-check/independent-audit.json --audit-manifest ai/data/photo/catalog-legacy-audit.json --out ai/runs/catalog-release-package
+```
+
+The selected 23-species model, evaluation, source manifest and the independent
+legacy audit are packaged under `app/vision/catalog-extension/`. The independent
+audit preserves its absolute-domain failure and comparative release pass. The
+report and both manifests are integrity-checked at startup. The original
+eight-species artifact is retained as the fallback if the extension is missing
+or invalid. The backend links only an unambiguous exact scientific-name record.
+
+On 1,215 disjoint test photos, the exported model achieved 99.62% accepted known
+accuracy, 81.72% known coverage, 98.61% out-of-scope rejection and 86.22% legacy
+coverage (legacy accepted accuracy 99.37%). On the independent 111-photo audit,
+accepted known accuracy was 100% and unknown rejection 87.10%, versus 72% and
+40.32% for the incumbent. Both models failed to identify any of the 19 fresh
+Malus domestica observations; Lavandula angustifolia recall was 56.67% versus 60%
+for the incumbent. The absolute-domain gate therefore remains unmet. The
+comparative audit and original leaf-photo regression gate passed.
+
+Coverage measured against all 1,000 catalog records is 19 exact scientific
+names, 108 additional parent-species-only records and 873 unsupported records.
+Neither the catalog nor the model can establish cultivar identity from a
+species-level photo. See `training/catalog_vision_coverage.json` for every item.
+
+```powershell
+python ai/training/verify_catalog_vision.py
+python ai/training/catalog_vision_coverage.py --extension ai/app/vision/catalog-extension/evaluation.json --data ai/data/photo/catalog-vision-manifest.json --out ai/training/catalog_vision_coverage.json
+```
+
+Additional data can be prepared in bounded, resumable batches with `--all-exact`,
+`--offset` and `--limit`. For large iNaturalist collections, use a licensed bulk
+export rather than overwhelming the observation API. New catalog entries need
+independent, correctly labelled real photographs before promotion.

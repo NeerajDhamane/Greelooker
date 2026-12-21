@@ -1,0 +1,43 @@
+{
+  "absolute_domain_passed": false,
+  "comparative_release_passed": true,
+  "test_images": 111,
+  "baseline": {
+    "classes": {
+      "Lavandula angustifolia": {
+        "count": 30,
+        "correct": 18,
+        "recall": 0.6,
+        "precision": 0.3157894736842105
+      },
+      "Malus domestica": {
+        "count": 19,
+        "correct": 0,
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    "accepted_accuracy": 0.72,
+    "unknown_rejection": 0.4032258064516129,
+    "unknown_count": 62
+  },
+  "candidate": {
+    "classes": {
+      "Lavandula angustifolia": {
+        "count": 30,
+        "correct": 17,
+        "recall": 0.5666666666666667,
+        "precision": 0.7083333333333334
+      },
+      "Malus domestica": {
+        "count": 19,
+        "correct": 0,
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    "accepted_accuracy": 1.0,
+    "unknown_rejection": 0.8709677419354839,
+    "unknown_count": 62
+  }
+}

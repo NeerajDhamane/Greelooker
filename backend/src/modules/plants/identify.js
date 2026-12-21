@@ -24,8 +24,8 @@ function validatePrediction(data) {
   if(data.status==='unknown'&&data.predictions.length!==0 || data.status==='identified'&&!data.predictions.length) throw new Error('Invalid response')
   const seen=new Set()
   for(const p of data.predictions) {
-    if(typeof p.scientific_name!=='string'||!p.scientific_name||p.scientific_name.length>200||typeof p.name!=='string'||!p.name||p.name.length>200||!Number.isFinite(p.confidence)||p.confidence<0||p.confidence>1||seen.has(p.scientific_name)) throw new Error('Invalid prediction')
-    seen.add(p.scientific_name)
+    if(typeof p.scientific_name!=='string'||!p.scientific_name||p.scientific_name.length>200||typeof p.name!=='string'||!p.name||p.name.length>200||!Number.isFinite(p.confidence)||p.confidence<0||p.confidence>1||seen.has(p.scientific_name.toLowerCase())) throw new Error('Invalid prediction')
+    seen.add(p.scientific_name.toLowerCase())
   }
   return data
 }
@@ -72,7 +72,8 @@ const identify=asyncHandler(async (req,res)=>{
   const names=data.predictions.map(p=>p.scientific_name.toLowerCase())
   const {rows}=await pool.query('SELECT p.id,p.scientific_name,s.available FROM plants p LEFT JOIN plant_shop_availability s ON s.plant_id=p.id WHERE lower(p.scientific_name)=ANY($1::text[]) ORDER BY p.id',[names])
   const predictions=data.predictions.map(p=>{
-    const plant=rows.find(row=>row.scientific_name.toLowerCase()===p.scientific_name.toLowerCase())
+    const matches=rows.filter(row=>row.scientific_name.toLowerCase()===p.scientific_name.toLowerCase())
+    const plant=matches.length===1?matches[0]:null
     return {name:p.name,scientificName:p.scientific_name,confidence:p.confidence,plantId:plant?.id??null,purchaseAvailable:plant?.available===true}
   })
   ok(res,{status:'identified',modelVersion:data.model_version,predictions})

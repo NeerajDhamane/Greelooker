@@ -1,4 +1,5 @@
 import io
+import json
 import os
 from pathlib import Path
 import unittest
@@ -42,6 +43,15 @@ class VisionTest(unittest.TestCase):
             self.assertEqual(result['status'],'identified')
             self.assertEqual(result['predictions'][0]['scientific_name'],name)
         self.assertEqual(self.model.identify((FIXTURES/'100011.jpg').read_bytes(),'image/jpeg')['status'],'unknown')
+
+    def test_expanded_catalog_heldout_photos(self):
+        manifest=json.loads((FIXTURES/'catalog-fixtures.json').read_text(encoding='utf-8'))
+        self.assertGreaterEqual(len(self.model.info()['species']),23)
+        for row in manifest:
+            result=self.client.post('/predict/identify',content=(FIXTURES/row['file']).read_bytes(),headers=self.headers)
+            self.assertEqual(result.status_code,200,result.text)
+            self.assertEqual(result.json()['status'],'identified')
+            self.assertEqual(result.json()['predictions'][0]['scientific_name'],row['scientificName'])
 
     def test_auth_and_input_validation(self):
         raw=(FIXTURES/'747.jpg').read_bytes()

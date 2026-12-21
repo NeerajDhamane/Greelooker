@@ -74,10 +74,16 @@ async function verify() {
     assert.ok(!direct.some(plant=>low.some(other=>other.id===plant.id)), 'Low-light and direct-sun candidates must not overlap')
     const vision = await call('/plants/identify/info')
     assert.equal(vision.status,'ready')
-    assert.ok(vision.species.length>=8)
+    assert.ok(vision.species.length>=23)
     const identified = await call('/plants/identify','POST',fs.readFileSync('/fixtures/747.jpg'),'image/jpeg')
     assert.equal(identified.status,'identified')
     assert.equal(identified.predictions[0].scientificName,'Psidium guajava')
+    for (const fixture of JSON.parse(fs.readFileSync('/fixtures/catalog-fixtures.json','utf8'))) {
+      const prediction=await call('/plants/identify','POST',fs.readFileSync('/fixtures/'+fixture.file),'image/jpeg')
+      assert.equal(prediction.status,'identified')
+      assert.equal(prediction.predictions[0].scientificName,fixture.scientificName)
+      assert.ok(prediction.predictions[0].plantId,'Expected exact catalog match')
+    }
     const unknown = await call('/plants/identify','POST',fs.readFileSync('/fixtures/1657.jpg'),'image/jpeg')
     assert.equal(unknown.status,'unknown')
     const preferences = await call('/notifications/preferences')

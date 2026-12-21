@@ -37,6 +37,9 @@ async function verify() {
     assert.ok(ready)
     const guava=await call(fixture('747.jpg'))
     assert.equal(guava.status,'identified');assert.equal(guava.predictions[0].scientificName,'Psidium guajava');assert.ok(guava.predictions[0].plantId)
+    for(const sample of JSON.parse(fixture('catalog-fixtures.json').toString('utf8'))){
+      const identified=await call(fixture(sample.file));assert.equal(identified.status,'identified');assert.equal(identified.predictions[0].scientificName,sample.scientificName);assert.ok(identified.predictions[0].plantId)
+    }
     const unknown=await call(fixture('1657.jpg'));assert.equal(unknown.status,'unknown');assert.deepEqual(unknown.predictions,[])
     await call(fixture('747.jpg'),'image/png',400)
     child.kill();await exited;child=undefined

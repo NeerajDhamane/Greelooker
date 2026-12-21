@@ -1,0 +1,34 @@
+[
+  {
+    "file": "catalog-monstera-deliciosa.jpg",
+    "scientificName": "Monstera deliciosa",
+    "source_row": 302763,
+    "license": "CC BY",
+    "author": "(c) Johanna Marshall, some rights reserved (CC BY)",
+    "source_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/760889975/small.jpg"
+  },
+  {
+    "file": "catalog-chlorophytum-comosum.jpg",
+    "scientificName": "Chlorophytum comosum",
+    "source_row": 302349,
+    "license": "CC BY",
+    "author": "(c) Kaz Born, some rights reserved (CC BY)",
+    "source_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/664711780/small.jpg"
+  },
+  {
+    "file": "catalog-nephrolepis-exaltata.jpg",
+    "scientificName": "Nephrolepis exaltata",
+    "source_row": 302323,
+    "license": "CC BY-SA",
+    "author": "Betancourt Mariela",
+    "source_url": "https://bs.plantnet.org/image/m/cdbe08f02188fce88dc818530547925ec6b1b367"
+  },
+  {
+    "file": "catalog-tagetes-erecta.jpg",
+    "scientificName": "Tagetes erecta",
+    "source_row": 304321,
+    "license": "CC BY-SA",
+    "author": "Human Be",
+    "source_url": "https://bs.plantnet.org/image/m/d475dccba5ec9bf7e746317e96ac8f90f3a23b80"
+  }
+]
