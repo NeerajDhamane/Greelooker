@@ -1,0 +1,122 @@
+name: greelooker-local
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: greelooker
+      POSTGRES_DB: greelooker
+      POSTGRES_PASSWORD: ${GL_LOCAL_DB_PASSWORD:?Run npm run local first}
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U greelooker -d greelooker"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    networks: [app]
+
+  migrate:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    command: ["node", "backend/scripts/migrate.js"]
+    environment: &database
+      NODE_ENV: development
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_USER: greelooker
+      DB_NAME: greelooker
+      DB_PASSWORD: ${GL_LOCAL_DB_PASSWORD:?Run npm run local first}
+      DB_SSL_MODE: disable
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [app]
+    restart: "no"
+
+  backend:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    environment:
+      <<: *database
+      PORT: "5000"
+      JWT_SECRET: ${GL_LOCAL_JWT_SECRET:?Run npm run local first}
+      CORS_ORIGIN: http://localhost:8080,http://127.0.0.1:8080
+      TRUST_PROXY_HOPS: "1"
+      RATE_LIMIT_SHARED: "true"
+      AI_SERVICE_URL: http://ai:8000
+      AI_RECOMMENDER_ENABLED: "true"
+      AI_VISION_ENABLED: "true"
+      AI_TIMEOUT_MS: "5000"
+      GL_AI_TOKEN: ${GL_LOCAL_AI_TOKEN:?Run npm run local first}
+      RAZORPAY_ENABLED: "false"
+      NOTIFICATIONS_ENABLED: "false"
+      GOOGLE_CLIENT_ID: ""
+    volumes:
+      - ../ai/tests/fixtures/vision:/fixtures:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      ai:
+        condition: service_healthy
+    restart: unless-stopped
+    networks: [app, inference]
+    security_opt: [no-new-privileges:true]
+
+  ai:
+    build: ../ai
+    environment:
+      GL_AI_TOKEN: ${GL_LOCAL_AI_TOKEN:?Run npm run local first}
+      GL_FEEDBACK_MODEL_DIR: /models
+    volumes:
+      - feedback-models:/models:ro
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    networks: [inference]
+    security_opt: [no-new-privileges:true]
+
+  feedback:
+    build:
+      context: ..
+      dockerfile: deploy/feedback.Dockerfile
+    environment:
+      <<: *database
+      AI_EXPORT_SECRET: ${GL_LOCAL_EXPORT_SECRET:?Run npm run local first}
+      GL_FEEDBACK_MODEL_DIR: /models
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - feedback-models:/models
+    restart: unless-stopped
+    networks: [app]
+    security_opt: [no-new-privileges:true]
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: frontend/Dockerfile
+    volumes:
+      - ./Caddyfile.local:/etc/caddy/Caddyfile:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    networks: [app, edge]
+    security_opt: [no-new-privileges:true]
+
+networks:
+  app:
+    internal: true
+  inference:
+    internal: true
+  edge:
+volumes:
+  database:
+  feedback-models:

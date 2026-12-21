@@ -303,3 +303,40 @@ Database migrations 010–012 cover query indexes, versioned consent and shared
 rate limits. Deploy the migrations before starting the updated backend. The
 Render-specific TLS mode is explicitly limited to Render internal database
 hosts; other production database connections verify the server certificate.
+
+## Free local full-stack mode
+
+Use Docker Desktop and the existing Node.js installation to run the complete
+application on your machine, without provisioning external infrastructure.
+
+From the repository root:
+
+```sh
+npm run local
+npm run local:verify
+```
+
+Open http://localhost:8080. The frontend is built with the same production
+assets, while the backend runs in local development mode on a private
+container network. PostgreSQL data and learned model artifacts are stored in
+named local Docker volumes. The startup command creates separate random local
+secrets in ignored deploy/.env.local; keep this file with the database volume.
+The existing frontend and backend .env files are never used by this stack.
+
+The API, database, inference service and consent-gated feedback worker have
+no external network access. Google login, real payments and SMS delivery are
+disabled in this mode. Existing provider integration tests simulate Razorpay
+and MSG91 traffic using a uniquely named, separate disposable database.
+The verification command also checks the actual local recommendation model,
+photo identification, unknown rejection, care and notification preferences.
+No cloud service is created and no transaction or SMS is charged.
+
+```sh
+npm run local -- status
+npm run local -- logs
+npm run local -- stop
+```
+
+Stopping preserves both named volumes. Start Docker Desktop and run
+npm run local again to resume development. Do not remove the database volume
+unless you intend to delete the application's local data.

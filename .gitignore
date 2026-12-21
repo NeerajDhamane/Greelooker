@@ -45,3 +45,6 @@ Thumbs.db
 # Production certificates, dumps and local deployment credentials
 deploy/certificates/
 deploy/backups/
+
+# Local reverse proxy configuration is source, not a secret file.
+!deploy/Caddyfile.local
