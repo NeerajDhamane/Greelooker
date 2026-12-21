@@ -34,6 +34,8 @@ def main():
         extension=json.loads(args.extension.read_text(encoding='utf-8'))
         if extension['passed']:
             supported=list(extension['thresholds']) if extension.get('decision_mode')=='primary' else supported+extension['new_species']
+            for batch in extension.get('batches',[]):
+                supported+=sorted(batch['thresholds'])
     source=json.loads(args.data.read_text(encoding='utf-8')) if args.data else {}
     catalog=json.loads((ROOT/'data/plants.json').read_text(encoding='utf-8'))
     result=coverage(catalog,supported,source.get('catalog_acquisition'));result['catalog_sha256']=hashlib.sha256(json.dumps(catalog,sort_keys=True,separators=(',',':')).encode()).hexdigest()

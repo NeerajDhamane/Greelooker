@@ -52,4 +52,5 @@ Apache-2.0 backbone with a locally fitted classifier and validation-calibrated
 legacy policy. Its upstream license is included as `catalog-extension/DINOV2-LICENSE.txt`.
 The new held-out test image attributions, including the four small regression
 fixtures, are in the catalog source manifest and `ai/tests/fixtures/vision/catalog-fixtures.json`.
+Subsequent batch fixture attributions are in `ai/tests/fixtures/vision/batch-fixtures.json`.
 The independent audit image attributions are in `catalog-extension/independent-manifest.json`.

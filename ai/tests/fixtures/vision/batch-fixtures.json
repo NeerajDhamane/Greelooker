@@ -1,0 +1,26 @@
+[
+  {
+    "file": "batch-dracaena-fragrans.jpg",
+    "scientificName": "Dracaena fragrans",
+    "source_row": 305139,
+    "license": "CC BY",
+    "author": "(c) Bryce Watts-Parker, some rights reserved (CC BY)",
+    "source_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/765713235/small.jpg"
+  },
+  {
+    "file": "batch-punica-granatum.jpg",
+    "scientificName": "Punica granatum",
+    "source_row": 305120,
+    "license": "CC BY-SA",
+    "author": "Pierre Binet",
+    "source_url": "https://bs.plantnet.org/image/m/f1b74e6c5fafe7ffb83261afaff316c8af0b5264"
+  },
+  {
+    "file": "batch-acer-palmatum.jpg",
+    "scientificName": "Acer palmatum",
+    "source_row": 305816,
+    "license": "CC BY-SA",
+    "author": "(c) Norio Nomura, some rights reserved (CC BY-SA)",
+    "source_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/771371961/small.jpg"
+  }
+]

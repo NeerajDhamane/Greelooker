@@ -36,8 +36,8 @@
         "precision": 0.0
       }
     },
-    "accepted_accuracy": 1.0,
-    "unknown_rejection": 0.8709677419354839,
+    "accepted_accuracy": 0.9444444444444444,
+    "unknown_rejection": 0.8548387096774194,
     "unknown_count": 62
   }
 }

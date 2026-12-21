@@ -1,34 +1,48 @@
 {
   "catalog_records": 1000,
   "status_counts": {
-    "unsupported": 873,
-    "exact": 19,
-    "species_only": 108
+    "unsupported": 783,
+    "exact": 27,
+    "species_only": 190
   },
   "supported_species": [
+    "Acer palmatum",
+    "Allium ampeloprasum",
+    "Allium schoenoprasum",
     "Angelica archangelica",
     "Carthamus tinctorius",
+    "Celosia argentea",
+    "Cercis canadensis",
     "Chlorophytum comosum",
     "Citrus sinensis",
+    "Cucumis melo",
+    "Dracaena fragrans",
     "Ficus carica",
     "Gypsophila vaccaria",
     "Hoya carnosa",
+    "Hydrangea macrophylla",
     "Lactuca sativa",
     "Lavandula angustifolia",
     "Liriope muscari",
     "Lupinus polyphyllus",
     "Malus domestica",
     "Monstera deliciosa",
+    "Musa acuminata",
     "Nephrolepis exaltata",
     "Pelargonium zonale",
     "Philodendron hederaceum",
     "Pilea microphylla",
+    "Pisum sativum",
     "Psidium guajava",
+    "Punica granatum",
+    "Rubus idaeus",
     "Sedum morganianum",
     "Solanum lycopersicum",
+    "Solanum tuberosum",
     "Tagetes erecta",
     "Tradescantia ohiensis",
-    "Zamioculcas zamiifolia"
+    "Zamioculcas zamiifolia",
+    "Zea mays"
   ],
   "records": [
     {
@@ -113,8 +127,8 @@
       "name": "Dracaena Fragrans",
       "scientific_name": "Dracaena fragrans 'Massangeana'",
       "source_url": "https://plants.windrivergreens.com/houseplant/dracaena-fragrans",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Dracaena fragrans",
       "acquisition": null
     },
     {
@@ -545,7 +559,14 @@
       "source_url": "https://plants.windrivergreens.com/succulent/desert-rose",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "validation": 18,
+          "test": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Echeveria 'Black Prince'",
@@ -807,8 +828,8 @@
       "name": "Dwarf Cavendish Banana",
       "scientific_name": "Musa acuminata 'Dwarf Cavendish'",
       "source_url": "https://plants.windrivergreens.com/tropical/dwarf-cavendish-banana",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Musa acuminata",
       "acquisition": null
     },
     {
@@ -823,8 +844,8 @@
       "name": "Dwarf Nam Wah Banana",
       "scientific_name": "Musa acuminata 'Dwarf Nam Wah'",
       "source_url": "https://plants.windrivergreens.com/tropical/dwarf-nam-wah-banana",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Musa acuminata",
       "acquisition": null
     },
     {
@@ -839,8 +860,8 @@
       "name": "Gros Michel Banana",
       "scientific_name": "Musa acuminata 'Gros Michel'",
       "source_url": "https://plants.windrivergreens.com/tropical/gros-michel-banana",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Musa acuminata",
       "acquisition": null
     },
     {
@@ -855,8 +876,8 @@
       "name": "Hawaiian Pink Banana",
       "scientific_name": "Musa acuminata 'Hawaiian Pink'",
       "source_url": "https://plants.windrivergreens.com/tropical/hawaiian-pink-banana",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Musa acuminata",
       "acquisition": null
     },
     {
@@ -865,7 +886,13 @@
       "source_url": "https://plants.windrivergreens.com/tropical/jamaican-hot-chocolate",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "validation": 1,
+          "train": 3
+        },
+        "qualified": false
+      }
     },
     {
       "name": "Pineapple Smooth Cayenne",
@@ -929,7 +956,14 @@
       "source_url": "https://plants.windrivergreens.com/tropical/ice-cream-bean",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "test": 11,
+          "validation": 16,
+          "train": 28
+        },
+        "qualified": false
+      }
     },
     {
       "name": "Antirrhinum Majus Rocket Mix",
@@ -959,8 +993,8 @@
       "name": "Celosia Red Chief",
       "scientific_name": "Celosia argentea var. cristata 'Red Chief'",
       "source_url": "https://plants.windrivergreens.com/flower/celosia-red-chief",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Celosia argentea",
       "acquisition": null
     },
     {
@@ -1039,8 +1073,8 @@
       "name": "Hydrangea Endless Summer",
       "scientific_name": "Hydrangea macrophylla 'Endless Summer'",
       "source_url": "https://plants.windrivergreens.com/flower/hydrangea-endless-summer",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Hydrangea macrophylla",
       "acquisition": null
     },
     {
@@ -1409,7 +1443,14 @@
       "source_url": "https://plants.windrivergreens.com/flower/bonanza-trade-deep-orange",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "test": 18,
+          "validation": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Bright Lights",
@@ -1455,8 +1496,8 @@
       "name": "Celway™ Red",
       "scientific_name": "Celosia argentea spicata",
       "source_url": "https://plants.windrivergreens.com/flower/celway-trade-red",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Celosia argentea",
       "acquisition": null
     },
     {
@@ -1494,8 +1535,8 @@
       "name": "Chief Carmine",
       "scientific_name": "Celosia argentea cristata",
       "source_url": "https://plants.windrivergreens.com/flower/chief-carmine",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Celosia argentea",
       "acquisition": null
     },
     {
@@ -1558,7 +1599,14 @@
       "source_url": "https://plants.windrivergreens.com/flower/crane-pink",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "test": 9,
+          "train": 25,
+          "validation": 11
+        },
+        "qualified": false
+      }
     },
     {
       "name": "Delft Blue",
@@ -1796,8 +1844,8 @@
       "name": "Pampas Plume",
       "scientific_name": "Celosia argentea plumosa",
       "source_url": "https://plants.windrivergreens.com/flower/pampas-plume",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Celosia argentea",
       "acquisition": null
     },
     {
@@ -2050,8 +2098,8 @@
       "name": "Allium schoenoprasum 'Purly'",
       "scientific_name": "Allium schoenoprasum 'Purly'",
       "source_url": "https://plants.windrivergreens.com/herb/allium-schoenoprasum-purly",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Allium schoenoprasum",
       "acquisition": null
     },
     {
@@ -2092,7 +2140,14 @@
       "source_url": "https://plants.windrivergreens.com/herb/cinnamon-basil",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "validation": 18,
+          "train": 27,
+          "test": 18
+        },
+        "qualified": false
+      }
     },
     {
       "name": "Common Thyme",
@@ -2243,7 +2298,14 @@
       "source_url": "https://plants.windrivergreens.com/herb/lemon-thyme",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "validation": 5,
+          "train": 22,
+          "test": 5
+        },
+        "qualified": false
+      }
     },
     {
       "name": "Lemon Verbena",
@@ -2456,9 +2518,16 @@
       "name": "Brilliant",
       "scientific_name": "Cucumis melo",
       "source_url": "https://plants.windrivergreens.com/herb/brilliant",
-      "status": "unsupported",
-      "recognized_species": null,
-      "acquisition": null
+      "status": "exact",
+      "recognized_species": "Cucumis melo",
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "validation": 18,
+          "test": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Britton",
@@ -2650,7 +2719,14 @@
       "source_url": "https://plants.windrivergreens.com/herb/wild-marjoram",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "test": 18,
+          "validation": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Zaatar",
@@ -3080,8 +3156,8 @@
       "name": "Anne Golden Raspberry",
       "scientific_name": "Rubus idaeus 'Anne'",
       "source_url": "https://plants.windrivergreens.com/berry/anne-golden-raspberry",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Rubus idaeus",
       "acquisition": null
     },
     {
@@ -3399,8 +3475,8 @@
       "name": "Bloodgood Japanese Maple",
       "scientific_name": "Acer palmatum 'Bloodgood'",
       "source_url": "https://plants.windrivergreens.com/ornamental-tree/bloodgood-japanese-maple",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Acer palmatum",
       "acquisition": null
     },
     {
@@ -3463,8 +3539,8 @@
       "name": "Boule d'Or Charentais",
       "scientific_name": "Cucumis melo var. cantalupensis 'Boule d'Or'",
       "source_url": "https://plants.windrivergreens.com/melon/boule-d-or-charentais",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Cucumis melo",
       "acquisition": null
     },
     {
@@ -3487,8 +3563,8 @@
       "name": "Boyne Red Raspberry",
       "scientific_name": "Rubus idaeus 'Boyne'",
       "source_url": "https://plants.windrivergreens.com/berry/boyne-red-raspberry",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Rubus idaeus",
       "acquisition": null
     },
     {
@@ -3641,7 +3717,14 @@
       "source_url": "https://plants.windrivergreens.com/eggplant/calliope",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "validation": 17,
+          "train": 45,
+          "test": 7
+        },
+        "qualified": false
+      }
     },
     {
       "name": "Calypso Bush Bean",
@@ -3681,14 +3764,21 @@
       "source_url": "https://plants.windrivergreens.com/allium/candy-onion",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 19,
+          "test": 6,
+          "validation": 9
+        },
+        "qualified": false
+      }
     },
     {
       "name": "Cantaloupe Minnesota Midget",
       "scientific_name": "Cucumis melo var. cantalupensis 'Minnesota Midget'",
       "source_url": "https://plants.windrivergreens.com/melon/cantaloupe-minnesota-midget",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Cucumis melo",
       "acquisition": null
     },
     {
@@ -3711,17 +3801,24 @@
       "name": "Caroline Red Raspberry",
       "scientific_name": "Rubus idaeus 'Caroline'",
       "source_url": "https://plants.windrivergreens.com/berry/caroline-red-raspberry",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Rubus idaeus",
       "acquisition": null
     },
     {
       "name": "Cascadia",
       "scientific_name": "Pisum sativum",
       "source_url": "https://plants.windrivergreens.com/pea/cascadia",
-      "status": "unsupported",
-      "recognized_species": null,
-      "acquisition": null
+      "status": "exact",
+      "recognized_species": "Pisum sativum",
+      "acquisition": {
+        "downloaded": {
+          "test": 18,
+          "validation": 18,
+          "train": 48
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Casper",
@@ -3855,9 +3952,16 @@
       "name": "Chives Microgreens",
       "scientific_name": "Allium schoenoprasum",
       "source_url": "https://plants.windrivergreens.com/microgreen/chives-microgreens",
-      "status": "unsupported",
-      "recognized_species": null,
-      "acquisition": null
+      "status": "exact",
+      "recognized_species": "Allium schoenoprasum",
+      "acquisition": {
+        "downloaded": {
+          "test": 18,
+          "train": 48,
+          "validation": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Chocolate Cherry",
@@ -3990,9 +4094,16 @@
       "name": "Corn Microgreens",
       "scientific_name": "Zea mays",
       "source_url": "https://plants.windrivergreens.com/microgreen/corn-microgreens",
-      "status": "unsupported",
-      "recognized_species": null,
-      "acquisition": null
+      "status": "exact",
+      "recognized_species": "Zea mays",
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "test": 18,
+          "validation": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Cosmic Purple Carrot",
@@ -4143,7 +4254,14 @@
       "source_url": "https://plants.windrivergreens.com/brassica/dinosaur-kale",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "validation": 18,
+          "test": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Dragon Tongue",
@@ -4231,7 +4349,10 @@
       "source_url": "https://plants.windrivergreens.com/root-vegetable/easter-egg-radish",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {},
+        "qualified": false
+      }
     },
     {
       "name": "Elberta Peach",
@@ -4245,9 +4366,16 @@
       "name": "Elephant Garlic",
       "scientific_name": "Allium ampeloprasum",
       "source_url": "https://plants.windrivergreens.com/allium/elephant-garlic",
-      "status": "unsupported",
-      "recognized_species": null,
-      "acquisition": null
+      "status": "exact",
+      "recognized_species": "Allium ampeloprasum",
+      "acquisition": {
+        "downloaded": {
+          "validation": 18,
+          "test": 18,
+          "train": 48
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Elliott Blueberry",
@@ -4277,8 +4405,8 @@
       "name": "Endless Summer Hydrangea",
       "scientific_name": "Hydrangea macrophylla 'Bailmer'",
       "source_url": "https://plants.windrivergreens.com/shrub/endless-summer-hydrangea",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Hydrangea macrophylla",
       "acquisition": null
     },
     {
@@ -4301,8 +4429,8 @@
       "name": "Everbearing Red Raspberry",
       "scientific_name": "Rubus idaeus 'Autumn Bliss'",
       "source_url": "https://plants.windrivergreens.com/berry/everbearing-red-raspberry",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Rubus idaeus",
       "acquisition": null
     },
     {
@@ -4311,7 +4439,14 @@
       "source_url": "https://plants.windrivergreens.com/allium/evergreen-hardy-white",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 11,
+          "test": 9,
+          "validation": 4
+        },
+        "qualified": false
+      }
     },
     {
       "name": "Evergreen White Bunching Onion",
@@ -4325,8 +4460,8 @@
       "name": "Fall Gold Everbearing Raspberry",
       "scientific_name": "Rubus idaeus 'Fall Gold'",
       "source_url": "https://plants.windrivergreens.com/berry/fall-gold-everbearing-raspberry",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Rubus idaeus",
       "acquisition": null
     },
     {
@@ -4343,7 +4478,14 @@
       "source_url": "https://plants.windrivergreens.com/pepper/fish-pepper",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "test": 18,
+          "validation": 8
+        },
+        "qualified": false
+      }
     },
     {
       "name": "Fordhook 242 Lima Bush",
@@ -4413,9 +4555,16 @@
       "name": "French Hydrangea",
       "scientific_name": "Hydrangea macrophylla",
       "source_url": "https://plants.windrivergreens.com/shrub/french-hydrangea",
-      "status": "unsupported",
-      "recognized_species": null,
-      "acquisition": null
+      "status": "exact",
+      "recognized_species": "Hydrangea macrophylla",
+      "acquisition": {
+        "downloaded": {
+          "test": 18,
+          "train": 48,
+          "validation": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Fringe Tree",
@@ -4581,8 +4730,8 @@
       "name": "Green Arrow",
       "scientific_name": "Pisum sativum 'Green Arrow'",
       "source_url": "https://plants.windrivergreens.com/pea/green-arrow",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Pisum sativum",
       "acquisition": null
     },
     {
@@ -4639,7 +4788,14 @@
       "source_url": "https://plants.windrivergreens.com/root-vegetable/hakurei-turnip",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "test": 13,
+          "train": 45,
+          "validation": 18
+        },
+        "qualified": false
+      }
     },
     {
       "name": "Hansel F1",
@@ -4661,8 +4817,8 @@
       "name": "Hearts of Gold Cantaloupe",
       "scientific_name": "Cucumis melo var. cantalupensis 'Hearts of Gold'",
       "source_url": "https://plants.windrivergreens.com/melon/hearts-of-gold-cantaloupe",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Cucumis melo",
       "acquisition": null
     },
     {
@@ -4685,8 +4841,8 @@
       "name": "Heritage Red Raspberry",
       "scientific_name": "Rubus idaeus 'Heritage'",
       "source_url": "https://plants.windrivergreens.com/berry/heritage-red-raspberry",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Rubus idaeus",
       "acquisition": null
     },
     {
@@ -4717,8 +4873,8 @@
       "name": "Honey Rock Cantaloupe",
       "scientific_name": "Cucumis melo var. cantaloupensis 'Honey Rock'",
       "source_url": "https://plants.windrivergreens.com/melon/honey-rock-cantaloupe",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Cucumis melo",
       "acquisition": null
     },
     {
@@ -4981,24 +5137,31 @@
       "name": "Japanese Maple",
       "scientific_name": "Acer palmatum",
       "source_url": "https://plants.windrivergreens.com/shade-tree/japanese-maple",
-      "status": "unsupported",
-      "recognized_species": null,
-      "acquisition": null
+      "status": "exact",
+      "recognized_species": "Acer palmatum",
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "test": 18,
+          "validation": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Japanese Maple Crimson Queen",
       "scientific_name": "Acer palmatum 'Crimson Queen'",
       "source_url": "https://plants.windrivergreens.com/ornamental-tree/japanese-maple-crimson-queen",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Acer palmatum",
       "acquisition": null
     },
     {
       "name": "Japanese Maple Emperor One",
       "scientific_name": "Acer palmatum 'Emperor One'",
       "source_url": "https://plants.windrivergreens.com/ornamental-tree/japanese-maple-emperor-one",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Acer palmatum",
       "acquisition": null
     },
     {
@@ -5061,8 +5224,8 @@
       "name": "Jenny Lind Melon",
       "scientific_name": "Cucumis melo var. reticulatus 'Jenny Lind'",
       "source_url": "https://plants.windrivergreens.com/melon/jenny-lind-melon",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Cucumis melo",
       "acquisition": null
     },
     {
@@ -5085,24 +5248,24 @@
       "name": "Kelvedon Wonder",
       "scientific_name": "Pisum sativum 'Kelvedon Wonder'",
       "source_url": "https://plants.windrivergreens.com/pea/kelvedon-wonder",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Pisum sativum",
       "acquisition": null
     },
     {
       "name": "Kennebec Potato",
       "scientific_name": "Solanum tuberosum 'Kennebec'",
       "source_url": "https://plants.windrivergreens.com/root-vegetable/kennebec-potato",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Solanum tuberosum",
       "acquisition": null
     },
     {
       "name": "King Richard Leek",
       "scientific_name": "Allium ampeloprasum var. porrum 'King Richard'",
       "source_url": "https://plants.windrivergreens.com/root-vegetable/king-richard-leek",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Allium ampeloprasum",
       "acquisition": null
     },
     {
@@ -5117,8 +5280,8 @@
       "name": "Knight",
       "scientific_name": "Pisum sativum 'Knight'",
       "source_url": "https://plants.windrivergreens.com/pea/knight",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Pisum sativum",
       "acquisition": null
     },
     {
@@ -5173,16 +5336,16 @@
       "name": "Lavender Twist Weeping Redbud",
       "scientific_name": "Cercis canadensis 'Covey'",
       "source_url": "https://plants.windrivergreens.com/ornamental-tree/lavender-twist-weeping-redbud",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Cercis canadensis",
       "acquisition": null
     },
     {
       "name": "Laxton's Progress No. 1",
       "scientific_name": "Pisum sativum 'Laxton's Progress No. 1'",
       "source_url": "https://plants.windrivergreens.com/pea/laxton-s-progress-no-1",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Pisum sativum",
       "acquisition": null
     },
     {
@@ -5205,8 +5368,8 @@
       "name": "Lincoln",
       "scientific_name": "Pisum sativum 'Lincoln'",
       "source_url": "https://plants.windrivergreens.com/pea/lincoln",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Pisum sativum",
       "acquisition": null
     },
     {
@@ -5260,8 +5423,8 @@
       "name": "Little Marvel",
       "scientific_name": "Pisum sativum 'Little Marvel'",
       "source_url": "https://plants.windrivergreens.com/pea/little-marvel",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Pisum sativum",
       "acquisition": null
     },
     {
@@ -5300,8 +5463,8 @@
       "name": "Maestro",
       "scientific_name": "Pisum sativum 'Maestro'",
       "source_url": "https://plants.windrivergreens.com/pea/maestro",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Pisum sativum",
       "acquisition": null
     },
     {
@@ -5356,8 +5519,8 @@
       "name": "Minnesota Midget Cantaloupe",
       "scientific_name": "Cucumis melo var. cantaloupensis 'Minnesota Midget'",
       "source_url": "https://plants.windrivergreens.com/melon/minnesota-midget-cantaloupe",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Cucumis melo",
       "acquisition": null
     },
     {
@@ -5404,8 +5567,8 @@
       "name": "Mr. Big",
       "scientific_name": "Pisum sativum 'Mr. Big'",
       "source_url": "https://plants.windrivergreens.com/pea/mr-big",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Pisum sativum",
       "acquisition": null
     },
     {
@@ -5438,7 +5601,14 @@
       "source_url": "https://plants.windrivergreens.com/microgreen/mustard-microgreens",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 35,
+          "validation": 10,
+          "test": 18
+        },
+        "qualified": false
+      }
     },
     {
       "name": "Napa Cabbage 'Michihili'",
@@ -5524,8 +5694,8 @@
       "name": "Painted Serpent Cucumber",
       "scientific_name": "Cucumis melo var. flexuosus 'Painted Serpent'",
       "source_url": "https://plants.windrivergreens.com/cucumber/painted-serpent-cucumber",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Cucumis melo",
       "acquisition": null
     },
     {
@@ -5708,8 +5878,8 @@
       "name": "Pontiac Red Potato",
       "scientific_name": "Solanum tuberosum 'Pontiac'",
       "source_url": "https://plants.windrivergreens.com/root-vegetable/pontiac-red-potato",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Solanum tuberosum",
       "acquisition": null
     },
     {
@@ -5748,16 +5918,16 @@
       "name": "Progress No. 9",
       "scientific_name": "Pisum sativum 'Progress No. 9'",
       "source_url": "https://plants.windrivergreens.com/pea/progress-no-9",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Pisum sativum",
       "acquisition": null
     },
     {
       "name": "Provider",
       "scientific_name": "Pisum sativum 'Provider'",
       "source_url": "https://plants.windrivergreens.com/pea/provider",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Pisum sativum",
       "acquisition": null
     },
     {
@@ -5908,8 +6078,8 @@
       "name": "Red Carpet Chives",
       "scientific_name": "Allium schoenoprasum 'Red Carpet'",
       "source_url": "https://plants.windrivergreens.com/allium/red-carpet-chives",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Allium schoenoprasum",
       "acquisition": null
     },
     {
@@ -5964,8 +6134,8 @@
       "name": "Red Norland Potato",
       "scientific_name": "Solanum tuberosum 'Red Norland'",
       "source_url": "https://plants.windrivergreens.com/root-vegetable/red-norland-potato",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Solanum tuberosum",
       "acquisition": null
     },
     {
@@ -6076,8 +6246,8 @@
       "name": "Royalty Purple Raspberry",
       "scientific_name": "Rubus idaeus 'Royalty'",
       "source_url": "https://plants.windrivergreens.com/berry/royalty-purple-raspberry",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Rubus idaeus",
       "acquisition": null
     },
     {
@@ -6196,16 +6366,16 @@
       "name": "Snap Pea 'Cascadia'",
       "scientific_name": "Pisum sativum 'Cascadia'",
       "source_url": "https://plants.windrivergreens.com/pea/snap-pea-cascadia",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Pisum sativum",
       "acquisition": null
     },
     {
       "name": "Snowbird",
       "scientific_name": "Pisum sativum var. saccharatum 'Snowbird'",
       "source_url": "https://plants.windrivergreens.com/pea/snowbird",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Pisum sativum",
       "acquisition": null
     },
     {
@@ -6258,8 +6428,8 @@
       "name": "Sprite Melon",
       "scientific_name": "Cucumis melo var. inodorus 'Sprite'",
       "source_url": "https://plants.windrivergreens.com/melon/sprite-melon",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Cucumis melo",
       "acquisition": null
     },
     {
@@ -6314,16 +6484,16 @@
       "name": "Sugar Daddy",
       "scientific_name": "Pisum sativum 'Sugar Daddy'",
       "source_url": "https://plants.windrivergreens.com/pea/sugar-daddy",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Pisum sativum",
       "acquisition": null
     },
     {
       "name": "Sugar Sprint",
       "scientific_name": "Pisum sativum 'Sugar Sprint'",
       "source_url": "https://plants.windrivergreens.com/pea/sugar-sprint",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Pisum sativum",
       "acquisition": null
     },
     {
@@ -6602,8 +6772,8 @@
       "name": "Tom Thumb",
       "scientific_name": "Pisum sativum 'Tom Thumb'",
       "source_url": "https://plants.windrivergreens.com/pea/tom-thumb",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Pisum sativum",
       "acquisition": null
     },
     {
@@ -6706,8 +6876,8 @@
       "name": "Wando",
       "scientific_name": "Pisum sativum 'Wando'",
       "source_url": "https://plants.windrivergreens.com/pea/wando",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Pisum sativum",
       "acquisition": null
     },
     {
@@ -6802,8 +6972,8 @@
       "name": "Wonderful Pomegranate",
       "scientific_name": "Punica granatum 'Wonderful'",
       "source_url": "https://plants.windrivergreens.com/fruit-tree/wonderful-pomegranate",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Punica granatum",
       "acquisition": null
     },
     {
@@ -6882,8 +7052,8 @@
       "name": "Yukon Gold Potato",
       "scientific_name": "Solanum tuberosum 'Yukon Gold'",
       "source_url": "https://plants.windrivergreens.com/root-vegetable/yukon-gold-potato",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Solanum tuberosum",
       "acquisition": null
     },
     {
@@ -6932,7 +7102,14 @@
       "source_url": "https://plants.windrivergreens.com/bean/affirmed",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 30,
+          "validation": 5,
+          "test": 5
+        },
+        "qualified": false
+      }
     },
     {
       "name": "Ailsa Craig Sweet Onion",
@@ -6946,8 +7123,8 @@
       "name": "Alderman",
       "scientific_name": "Pisum sativum 'Alderman'",
       "source_url": "https://plants.windrivergreens.com/pea/alderman",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Pisum sativum",
       "acquisition": null
     },
     {
@@ -7025,16 +7202,16 @@
       "name": "Ambrosia",
       "scientific_name": "Zea mays 'Ambrosia'",
       "source_url": "https://plants.windrivergreens.com/corn/ambrosia",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Zea mays",
       "acquisition": null
     },
     {
       "name": "Ambrosia Cantaloupe",
       "scientific_name": "Cucumis melo var. cantalupensis 'Ambrosia'",
       "source_url": "https://plants.windrivergreens.com/melon/ambrosia-cantaloupe",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Cucumis melo",
       "acquisition": null
     },
     {
@@ -7129,8 +7306,8 @@
       "name": "Ashworth",
       "scientific_name": "Zea mays 'Ashworth'",
       "source_url": "https://plants.windrivergreens.com/corn/ashworth",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Zea mays",
       "acquisition": null
     },
     {
@@ -7169,8 +7346,8 @@
       "name": "Avalon",
       "scientific_name": "Zea mays 'Avalon'",
       "source_url": "https://plants.windrivergreens.com/corn/avalon",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Zea mays",
       "acquisition": null
     },
     {
@@ -7201,8 +7378,8 @@
       "name": "Banana Melon",
       "scientific_name": "Cucumis melo var. inodorus 'Banana'",
       "source_url": "https://plants.windrivergreens.com/melon/banana-melon",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Cucumis melo",
       "acquisition": null
     },
     {
@@ -7368,16 +7545,16 @@
       "name": "Blue Podded Blauwschokker",
       "scientific_name": "Pisum sativum 'Blauwschokker'",
       "source_url": "https://plants.windrivergreens.com/pea/blue-podded-blauwschokker",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Pisum sativum",
       "acquisition": null
     },
     {
       "name": "Bodacious",
       "scientific_name": "Zea mays 'Bodacious'",
       "source_url": "https://plants.windrivergreens.com/corn/bodacious",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Zea mays",
       "acquisition": null
     },
     {
@@ -7472,8 +7649,8 @@
       "name": "Burpee Hybrid Cantaloupe",
       "scientific_name": "Cucumis melo var. cantalupensis 'Burpee Hybrid'",
       "source_url": "https://plants.windrivergreens.com/melon/burpee-hybrid-cantaloupe",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Cucumis melo",
       "acquisition": null
     },
     {
@@ -7488,8 +7665,8 @@
       "name": "Butter and Sugar",
       "scientific_name": "Zea mays 'Butter and Sugar'",
       "source_url": "https://plants.windrivergreens.com/corn/butter-and-sugar",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Zea mays",
       "acquisition": null
     },
     {
@@ -7535,32 +7712,32 @@
       "name": "Cantaloup Charentais",
       "scientific_name": "Cucumis melo var. cantalupensis 'Charentais'",
       "source_url": "https://plants.windrivergreens.com/melon/cantaloup-charentais",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Cucumis melo",
       "acquisition": null
     },
     {
       "name": "Cantaloupe Athena",
       "scientific_name": "Cucumis melo var. cantalupensis 'Athena'",
       "source_url": "https://plants.windrivergreens.com/melon/cantaloupe-athena",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Cucumis melo",
       "acquisition": null
     },
     {
       "name": "Cantaloupe Hales Best",
       "scientific_name": "Cucumis melo var. cantalupensis 'Hales Best'",
       "source_url": "https://plants.windrivergreens.com/melon/cantaloupe-hales-best",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Cucumis melo",
       "acquisition": null
     },
     {
       "name": "Cantaloupe Iroquois",
       "scientific_name": "Cucumis melo var. cantalupensis 'Iroquois'",
       "source_url": "https://plants.windrivergreens.com/melon/cantaloupe-iroquois",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Cucumis melo",
       "acquisition": null
     },
     {
@@ -7599,8 +7776,8 @@
       "name": "Carouby de Maussane",
       "scientific_name": "Pisum sativum 'Carouby de Maussane'",
       "source_url": "https://plants.windrivergreens.com/pea/carouby-de-maussane",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Pisum sativum",
       "acquisition": null
     },
     {
@@ -7623,8 +7800,8 @@
       "name": "Casaba Golden Beauty",
       "scientific_name": "Cucumis melo var. inodorus 'Golden Beauty'",
       "source_url": "https://plants.windrivergreens.com/melon/casaba-golden-beauty",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Cucumis melo",
       "acquisition": null
     },
     {
@@ -7791,8 +7968,8 @@
       "name": "Collective Farm Woman Melon",
       "scientific_name": "Cucumis melo var. inodorus 'Collective Farm Woman'",
       "source_url": "https://plants.windrivergreens.com/melon/collective-farm-woman-melon",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Cucumis melo",
       "acquisition": null
     },
     {
@@ -7831,8 +8008,8 @@
       "name": "Country Gentleman",
       "scientific_name": "Zea mays 'Country Gentleman'",
       "source_url": "https://plants.windrivergreens.com/corn/country-gentleman",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Zea mays",
       "acquisition": null
     },
     {
@@ -7847,8 +8024,8 @@
       "name": "Crenshaw Melon",
       "scientific_name": "Cucumis melo var. inodorus 'Crenshaw'",
       "source_url": "https://plants.windrivergreens.com/melon/crenshaw-melon",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Cucumis melo",
       "acquisition": null
     },
     {
@@ -7903,8 +8080,8 @@
       "name": "Delicious 51 Cantaloupe",
       "scientific_name": "Cucumis melo var. cantalupensis 'Delicious 51'",
       "source_url": "https://plants.windrivergreens.com/melon/delicious-51-cantaloupe",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Cucumis melo",
       "acquisition": null
     },
     {
@@ -7927,8 +8104,8 @@
       "name": "Early Dew Honeydew",
       "scientific_name": "Cucumis melo var. inodorus 'Early Dew'",
       "source_url": "https://plants.windrivergreens.com/melon/early-dew-honeydew",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Cucumis melo",
       "acquisition": null
     },
     {
@@ -7951,24 +8128,31 @@
       "name": "Early Sunglow",
       "scientific_name": "Zea mays 'Early Sunglow'",
       "source_url": "https://plants.windrivergreens.com/corn/early-sunglow",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Zea mays",
       "acquisition": null
     },
     {
       "name": "Eastern Redbud",
       "scientific_name": "Cercis canadensis",
       "source_url": "https://plants.windrivergreens.com/shade-tree/eastern-redbud",
-      "status": "unsupported",
-      "recognized_species": null,
-      "acquisition": null
+      "status": "exact",
+      "recognized_species": "Cercis canadensis",
+      "acquisition": {
+        "downloaded": {
+          "test": 18,
+          "train": 48,
+          "validation": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Eastern Redbud Forest Pansy",
       "scientific_name": "Cercis canadensis 'Forest Pansy'",
       "source_url": "https://plants.windrivergreens.com/ornamental-tree/eastern-redbud-forest-pansy",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Cercis canadensis",
       "acquisition": null
     },
     {
@@ -8009,7 +8193,14 @@
       "source_url": "https://plants.windrivergreens.com/nut-tree/english-walnut",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "validation": 18,
+          "train": 48,
+          "test": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Fastigiata European Beech",
@@ -8127,16 +8318,16 @@
       "name": "Galia Melon",
       "scientific_name": "Cucumis melo var. reticulatus 'Galia'",
       "source_url": "https://plants.windrivergreens.com/melon/galia-melon",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Cucumis melo",
       "acquisition": null
     },
     {
       "name": "German Butterball Potato",
       "scientific_name": "Solanum tuberosum 'German Butterball'",
       "source_url": "https://plants.windrivergreens.com/root-vegetable/german-butterball-potato",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Solanum tuberosum",
       "acquisition": null
     },
     {
@@ -8167,8 +8358,8 @@
       "name": "Giant Musselburgh",
       "scientific_name": "Allium ampeloprasum var. porrum 'Giant Musselburgh'",
       "source_url": "https://plants.windrivergreens.com/allium/giant-musselburgh",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Allium ampeloprasum",
       "acquisition": null
     },
     {
@@ -8215,16 +8406,16 @@
       "name": "Golden Bantam",
       "scientific_name": "Zea mays var. saccharata 'Golden Bantam'",
       "source_url": "https://plants.windrivergreens.com/corn/golden-bantam",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Zea mays",
       "acquisition": null
     },
     {
       "name": "Golden Sweet",
       "scientific_name": "Pisum sativum 'Golden Sweet'",
       "source_url": "https://plants.windrivergreens.com/pea/golden-sweet",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Pisum sativum",
       "acquisition": null
     },
     {

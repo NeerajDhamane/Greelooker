@@ -25,6 +25,8 @@ def extension_version(report):
         if report['schema_version']==3:
             settings['legacy_consensus']=report['legacy_consensus']
             settings['legacy_fallback']=report['legacy_fallback']
+        if report.get('batches'):
+            settings['batches']=report['batches']
         digest=hashlib.sha256(json.dumps(settings,sort_keys=True,separators=(',',':')).encode()).hexdigest()
         return 'gl-vision-'+digest[:16]
     return 'gl-vision-'+report['model_sha256'][:16]
@@ -143,7 +145,29 @@ class VisionModel:
                   not 0<=metrics['old_accepted_accuracy']<=1 or
                   metrics['old_accepted_accuracy']<metrics['baseline_old_accepted_accuracy']-.02):
                 raise ValueError('Catalog extension failed aggregate quality gate')
+            supported=old|new
+            outputs={'logits'}
+            for batch in report.get('batches',[]):
+                batch_labels=batch['labels']; rules=batch['thresholds']; result=batch['metrics']
+                if (not consensus or not rules or not set(rules)<=set(batch_labels[:-1]) or
+                        set(rules)&supported or batch_labels[-1]!='__unknown__' or
+                        len(set(batch_labels))!=len(batch_labels) or not 2<=len(batch_labels)<=1001 or
+                        batch['output'] in outputs or not .01<=batch['temperature']<=10 or
+                        not .85<=result['unknown_rejection']<=1 or
+                        result['unknown_rejection']<batch['baseline_unknown_rejection']-.025 or
+                        not .94<=result['accepted_accuracy']<=1):
+                    raise ValueError('Catalog batch quality gate failed')
+                for label,rule in rules.items():
+                    test=batch['test_metrics'][label]
+                    if (not .45<=rule['threshold']<=1 or not 0<=rule['margin']<=1 or
+                            test['count']<15 or not .50<=test['recall']<=1 or not .90<=test['precision']<=1):
+                        raise ValueError('Catalog batch species quality gate failed')
+                supported.update(rules); outputs.add(batch['output'])
+            if len(supported)>1000:
+                raise ValueError('Catalog species limit exceeded')
             self.extension_session=ort.InferenceSession(str(path),sess_options=options,providers=['CPUExecutionProvider'])
+            if not outputs<={output.name for output in self.extension_session.get_outputs()}:
+                raise ValueError('Catalog model outputs missing')
             self.extension_report=report
         except Exception as error:
             logging.getLogger(__name__).warning('Catalog vision extension unavailable: %s',type(error).__name__)
@@ -157,8 +181,13 @@ class VisionModel:
             info['model_version']=self.extension_report['model_version']
             info['species']+=self.extension_report['new_species']
             info['extension_metrics']=self.extension_report['metrics']
+            for batch in self.extension_report.get('batches',[]):
+                info['species']+=sorted(batch['thresholds'])
+                info['extension_metrics']=batch['metrics']
             if self.extension_report.get('decision_mode') in ('primary','consensus'):
-                info['metrics']={**self.extension_report['metrics'],'known_top1':self.extension_report['metrics']['raw_known_top1']}
+                info['metrics']={**info['extension_metrics'],'known_top1':self.extension_report['metrics']['raw_known_top1']}
+                if self.extension_report.get('batches'):
+                    info['initial_extension_metrics']=self.extension_report['metrics']
                 info['baseline_metrics']=self.report['metrics']
         return info
 
@@ -167,7 +196,9 @@ class VisionModel:
             return None
         import numpy as np
         report=self.extension_report
-        logits=self.extension_session.run(['logits'],{'image':tensor})[0][0]
+        batches=report.get('batches',[])
+        outputs=self.extension_session.run(['logits']+[batch['output'] for batch in batches],{'image':tensor})
+        logits=outputs[0][0]
         if len(logits)!=len(report['labels']) or not np.isfinite(logits).all():
             raise VisionUnavailable('Invalid catalog model output')
         scaled=logits/report['temperature']; probs=np.exp(scaled-scaled.max()); probs/=probs.sum()
@@ -192,6 +223,18 @@ class VisionModel:
             index=rank[0];legacy_label=self.report['labels'][index];fallback=report['legacy_fallback'].get(legacy_label)
             if fallback and original_probs[index]>=fallback['threshold'] and original_probs[index]-original_probs[rank[1]]>=fallback['margin']:
                 accepted=True;label=legacy_label;confidence=float(original_probs[index])
+        if not accepted:
+            for batch,output in zip(batches,outputs[1:]):
+                values=output[0]
+                if len(values)!=len(batch['labels']) or not np.isfinite(values).all():
+                    raise VisionUnavailable('Invalid catalog batch output')
+                scaled=values/batch['temperature']; probabilities=np.exp(scaled-scaled.max()); probabilities/=probabilities.sum()
+                ranked=np.argsort(-probabilities,kind='stable')
+                candidate=batch['labels'][ranked[0]]
+                rule=batch['thresholds'].get(candidate)
+                if rule and probabilities[ranked[0]]>=rule['threshold'] and probabilities[ranked[0]]-probabilities[ranked[1]]>=rule['margin']:
+                    label=candidate; confidence=float(probabilities[ranked[0]]); accepted=True
+                    break
         if not accepted:return None
         name=self.report['names'][self.report['labels'].index(label)] if label in self.report['labels'] else label
         return {'scientific_name':label,'name':name,'confidence':round(confidence,4)}

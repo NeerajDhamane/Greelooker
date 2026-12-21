@@ -42,7 +42,7 @@ class CatalogVisionTest(unittest.TestCase):
         if not directory.exists():return
         model=VisionModel()
         self.assertIsNotNone(model.extension_report)
-        self.assertEqual(set(model.extension_report['new_species']),set(model.info()['species'])-set(model.report['labels']))
+        self.assertEqual((set(model.extension_report['new_species']) | {label for batch in model.extension_report.get('batches',[]) for label in batch['thresholds']}),set(model.info()['species'])-set(model.report['labels']))
         self.assertTrue(all(name in model.info()['species'] for name in model.extension_report['thresholds']))
 
 

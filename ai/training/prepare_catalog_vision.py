@@ -40,7 +40,8 @@ def write_json(path, data):
 
 def exact_species(name):
     parts = name.split()
-    return len(parts)==2 and all(part.isalpha() for part in parts)
+    return (len(parts)==2 and all(part.isalpha() for part in parts)
+            and parts[1].casefold() not in {'x','sp','spp','var','subsp','subgenus','sect','section','cf','aff','species'})
 
 
 def source_index():
@@ -147,6 +148,10 @@ def main():
     parser.add_argument('--base-manifest',type=Path,default=ROOT/'app/vision/source_manifest.json')
     parser.add_argument('--out',type=Path,required=True)
     parser.add_argument('--all-exact',action='store_true',help='Include every exact scientific species in catalog')
+    parser.add_argument('--include-parent-species',action='store_true',help='Acquire evidence for species-level recognition of qualified catalog names')
+    parser.add_argument('--skip-attempted',action='store_true',help='Avoid repeating species in the prior acquisition audit')
+    parser.add_argument('--retry-insufficient',action='store_true',help='Retry only previously attempted species with insufficient licensed evidence')
+    parser.add_argument('--exclude-manifest',type=Path,action='append',default=[],help='Exclude observations reserved for independent audits')
     parser.add_argument('--limit',type=int,default=40,help='Maximum newly attempted species per run')
     parser.add_argument('--offset',type=int,default=0,help='Start at this position in the deterministic target list')
     args=parser.parse_args()
@@ -159,13 +164,32 @@ def main():
     existing=set(base['labels'])
     # Preserve unknown taxa in the incumbent evaluation as out-of-scope.
     reserved_unknown={row['source_label'] for row in base['records'] if row['label']=='__unknown__'}
+    for path in args.exclude_manifest:
+        reserved_unknown.update(row['source_label'] for row in read_json(path)['records'] if row['label']=='__unknown__')
     eligible={row['scientific_name']:row for row in catalog if exact_species(row['scientific_name'])}
-    prioritized=sorted(eligible,key=lambda name:(eligible[name]['category']!='houseplant',
-        not all(len(groups[name][split])>=SPLITS[split] for split in SPLITS),name))
-    names=[name for name in prioritized if name not in existing and name not in reserved_unknown and
-           (args.all_exact or eligible[name]['category']=='houseplant' or all(len(groups[name][split])>=SPLITS[split] for split in SPLITS))][args.offset:args.offset+args.limit]
+    parent_counts=collections.Counter()
+    if args.include_parent_species:
+        for row in catalog:
+            name=' '.join(row['scientific_name'].split()[:2])
+            if exact_species(name):
+                parent_counts[name]+=1
+                eligible.setdefault(name,row)
+    if args.retry_insufficient and args.skip_attempted:
+        parser.error('Choose either --skip-attempted or --retry-insufficient')
+    history=base.get('catalog_acquisition',{})
+    attempted=set(history) if args.skip_attempted else set()
+    if args.retry_insufficient:
+        eligible={name:row for name,row in eligible.items() if name in history and not history[name]['qualified']}
+    prioritized=sorted(eligible,key=lambda name:(
+        not all(len(groups[name][split])>=15 for split in SPLITS),
+        eligible[name]['category']!='houseplant',-parent_counts[name],name))
+    names=[name for name in prioritized if name not in existing and name not in reserved_unknown and name not in attempted and
+           (args.all_exact or args.include_parent_species or eligible[name]['category']=='houseplant' or all(len(groups[name][split])>=SPLITS[split] for split in SPLITS))][args.offset:args.offset+args.limit]
     used={row['capture_group'] for row in base['records']}
+    for path in args.exclude_manifest:
+        used.update(row['capture_group'] for row in read_json(path)['records'])
     records=list(base['records']); known=list(base['labels'][:-1]); common=list(base['names'][:-1]); audit=dict(base.get('catalog_acquisition',{}))
+    next_row=max(299999, max(row['row'] for row in records))+1
     checkpoint=args.out.with_suffix('.acquisition.json')
     previous=read_json(checkpoint) if checkpoint.exists() else {}
     # Fetch provider metadata sequentially but overlap permitted, bounded media
@@ -173,6 +197,7 @@ def main():
     with ThreadPoolExecutor(max_workers=16) as executor:
         pending={}
         def finish(name):
+            nonlocal next_row
             downloaded=[row for future in pending.pop(name) if (row:=future.result())]
             unique={}; counts=collections.Counter()
             for row in downloaded:
@@ -183,7 +208,8 @@ def main():
             audit[name]={'downloaded':dict(counts),'qualified':qualified}
             if qualified:
                 for row in unique.values():
-                    records.append({**row,'row':300000+len(records)})
+                    records.append({**row,'row':next_row})
+                    next_row+=1
                 known.append(name); common.append(name)
             print(name,dict(counts),'qualified' if qualified else 'insufficient',flush=True)
             write_json(args.out,{**base,'labels':known+['__unknown__'],'names':common+['Unknown'],'records':records,

@@ -24,7 +24,8 @@ def main():
     records={row['row']:row for row in manifest['records']}; supported=set(info['species']); legacy=set(model.report['labels'][:-1])
     known=unknown=accepted=correct=rejected=legacy_count=legacy_accepted=legacy_correct=0;latency=[]
     by_label={name:{'count':0,'accepted':0,'correct':0} for name in supported}
-    test_rows=[records[row_id] for row_id in extension['split_manifest']['test']]
+    latest=extension.get('batches',[extension])[-1]
+    test_rows=[records[row_id] for row_id in latest['split_manifest']['test']]
     def read_verified(row):
         raw=(ROOT/'data/photo'/row['file']).read_bytes()
         if hashlib.sha256(raw).hexdigest()!=row['sha256']:raise ValueError('Holdout photo integrity mismatch')
@@ -66,9 +67,9 @@ def main():
         'old_coverage':ratio(legacy_accepted,legacy_count),'old_accepted_accuracy':ratio(legacy_correct,legacy_accepted)}
     if extension.get('decision_mode') in ('primary','consensus'):
         for key,value in metrics.items():
-            if abs(value-extension['metrics'][key])>.005:raise RuntimeError(f'Holdout metric mismatch: {key}: {value}')
+            if abs(value-latest['metrics'][key])>.005:raise RuntimeError(f'Holdout metric mismatch: {key}: {value}')
         for name,result in by_label.items():
-            expected=extension['metrics']['classes'][name]
+            expected=latest['metrics']['classes'][name]
             if any(result[key]!=expected[key] for key in result):raise RuntimeError(f'Per-species result mismatch: {name}')
     print(json.dumps({'model_version':info['model_version'],'supported_species':len(supported),'test_images':known+unknown,
         'actual_onnx_metrics':metrics,'median_ms':float(np.median(latency)*1000),'p95_ms':float(np.percentile(latency,95)*1000)},indent=2))

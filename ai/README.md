@@ -333,7 +333,7 @@ python ai/training/verify_legacy_audit.py --directory ai/runs/catalog-vision-rel
 python ai/training/package_catalog_vision.py --candidate ai/runs/catalog-vision-final --audit ai/runs/catalog-vision-release-check/independent-audit.json --audit-manifest ai/data/photo/catalog-legacy-audit.json --out ai/runs/catalog-release-package
 ```
 
-The selected 23-species model, evaluation, source manifest and the independent
+The initial 23-species model, evaluation, source manifest and the independent
 legacy audit are packaged under `app/vision/catalog-extension/`. The independent
 audit preserves its absolute-domain failure and comparative release pass. The
 report and both manifests are integrity-checked at startup. The original
@@ -349,7 +349,7 @@ Malus domestica observations; Lavandula angustifolia recall was 56.67% versus 60
 for the incumbent. The absolute-domain gate therefore remains unmet. The
 comparative audit and original leaf-photo regression gate passed.
 
-Coverage measured against all 1,000 catalog records is 19 exact scientific
+Initial coverage measured against all 1,000 catalog records was 19 exact scientific
 names, 108 additional parent-species-only records and 873 unsupported records.
 Neither the catalog nor the model can establish cultivar identity from a
 species-level photo. See `training/catalog_vision_coverage.json` for every item.
@@ -363,3 +363,32 @@ Additional data can be prepared in bounded, resumable batches with `--all-exact`
 `--offset` and `--limit`. For large iNaturalist collections, use a licensed bulk
 export rather than overwhelming the observation API. New catalog entries need
 independent, correctly labelled real photographs before promotion.
+
+### Cumulative local photo-identification batches
+
+The latest accepted batch supports 37 species. The cumulative held-out set
+contains 1,627 photos (890 known and 737 out of scope). Accepted known accuracy
+is 97.23%, known coverage is 81.01%, and out-of-scope rejection is 95.39%.
+The catalog coverage report records 27 exact scientific names, 190 additional
+parent-species-only records and 783 unsupported records. The independent
+111-photo audit still fails the absolute apple domain check.
+
+The existing DINOv2 encoder is reused for each new classifier head. Each head
+is fitted from attributed real photos and calibrated using its validation
+split. Earlier accepted predictions take precedence. Candidate species must
+pass held-out recall and precision gates, and the cumulative result must
+preserve existing accepted accuracy and reject unfamiliar photos. The
+independent legacy audit is replayed before publishing a candidate.
+
+```powershell
+python ai/training/prepare_catalog_vision.py --base-manifest ai/app/vision/catalog-extension/source_manifest.json --include-parent-species --skip-attempted --exclude-manifest ai/app/vision/catalog-extension/independent-manifest.json --out ai/data/photo/catalog-next.json --limit 40
+python ai/training/train_catalog_batch.py --manifest ai/data/photo/catalog-next.json --incumbent ai/app/vision --out ai/runs/catalog-next --cache ai/runs/catalog-vision-dino
+python ai/training/verify_catalog_vision.py --directory ai/runs/catalog-next
+python ai/training/verify_legacy_audit.py --directory ai/runs/catalog-next --manifest ai/app/vision/catalog-extension/independent-manifest.json --out ai/runs/catalog-next/independent-replay.json
+python ai/training/package_catalog_vision.py --candidate ai/runs/catalog-next/catalog-extension --audit ai/runs/catalog-next/independent-replay.json --audit-manifest ai/app/vision/catalog-extension/independent-manifest.json --out ai/runs/catalog-next-package
+```
+
+The acquisition checkpoint and feature caches remain local. Use
+`--retry-insufficient` for previously attempted species with inadequate
+independent licensed photos. For hundreds of taxa, use licensed bulk data
+exports. Species-level evidence must never be used to claim a cultivar identity.
