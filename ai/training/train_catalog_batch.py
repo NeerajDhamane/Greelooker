@@ -14,7 +14,7 @@ import torch
 from torch import nn
 
 from train_catalog_primary import DATA, ROOT, embeddings, rates, sha
-from train_catalog_vision import split_manifest, select_thresholds, extension_predictions, species_metrics
+from train_catalog_vision import split_manifest, select_thresholds, extension_predictions, species_metrics, probs, top_predictions
 from calibrate_catalog_consensus import evidence, predictions
 from app.vision_service import VisionModel, extension_version, manifest_digest, preprocess
 
@@ -56,12 +56,21 @@ def incumbent_guesses(model, rows, labels, features, graph, cache):
     initial = predictions(evidence(scores, legacy, report, base), report, base,
                           report['thresholds'], report['legacy_consensus'], report['legacy_fallback'])
     guesses = np.asarray([labels.index(report['labels'][index]) if index >= 0 else -1 for index in initial])
+    guards={guard['output']:guard['rules'] for guard in report.get('guards',[])}
     for batch in report.get('batches', []):
         output = batch['output']
         scores = matrix @ weights[output+'_weight'] + weights[output+'_bias']
         accepted = extension_predictions(scores, guesses, batch['labels'], batch['temperature'], batch['thresholds'])
         for index, label in enumerate(batch['labels']):
             guesses[accepted == index] = labels.index(label)
+        if output in guards:
+            top, confidence, margin = top_predictions(probs(scores, batch['temperature']))
+            for label, rule in guards[output].items():
+                current_index = labels.index(label)
+                batch_index = batch['labels'].index(label)
+                rejected = ((guesses == current_index) & (top != batch_index)
+                            & (confidence >= rule['threshold']) & (margin >= rule['margin']))
+                guesses[rejected] = -1
 
     # Keep the fast evaluator aligned with the actual serving policy. The full
     # held-out set is subsequently replayed through the exported ONNX runtime.

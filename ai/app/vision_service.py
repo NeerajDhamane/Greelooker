@@ -27,6 +27,8 @@ def extension_version(report):
             settings['legacy_fallback']=report['legacy_fallback']
         if report.get('batches'):
             settings['batches']=report['batches']
+        if report.get('guards'):
+            settings['guards']=report['guards']
         digest=hashlib.sha256(json.dumps(settings,sort_keys=True,separators=(',',':')).encode()).hexdigest()
         return 'gl-vision-'+digest[:16]
     return 'gl-vision-'+report['model_sha256'][:16]
@@ -163,6 +165,14 @@ class VisionModel:
                             test['count']<15 or not .50<=test['recall']<=1 or not .90<=test['precision']<=1):
                         raise ValueError('Catalog batch species quality gate failed')
                 supported.update(rules); outputs.add(batch['output'])
+            seen_guards=set()
+            for guard in report.get('guards',[]):
+                source=next((batch for batch in report.get('batches',[]) if batch['output']==guard['output']),None)
+                if (source is None or guard['output'] in seen_guards or not guard['rules'] or not set(guard['rules'])<=supported or
+                        any(not .25<=rule['threshold']<=1 or not 0<=rule['margin']<=1 for rule in guard['rules'].values()) or
+                        not .94<=guard['metrics']['accepted_accuracy']<=1 or not .90<=guard['metrics']['unknown_rejection']<=1):
+                    raise ValueError('Catalog disagreement guard failed quality checks')
+                seen_guards.add(guard['output'])
             if len(supported)>1000:
                 raise ValueError('Catalog species limit exceeded')
             self.extension_session=ort.InferenceSession(str(path),sess_options=options,providers=['CPUExecutionProvider'])
@@ -184,6 +194,9 @@ class VisionModel:
             for batch in self.extension_report.get('batches',[]):
                 info['species']+=sorted(batch['thresholds'])
                 info['extension_metrics']=batch['metrics']
+            for guard in self.extension_report.get('guards',[]):
+                if guard['output']==self.extension_report['batches'][-1]['output']:
+                    info['extension_metrics']=guard['metrics']
             if self.extension_report.get('decision_mode') in ('primary','consensus'):
                 info['metrics']={**info['extension_metrics'],'known_top1':self.extension_report['metrics']['raw_known_top1']}
                 if self.extension_report.get('batches'):
@@ -223,18 +236,26 @@ class VisionModel:
             index=rank[0];legacy_label=self.report['labels'][index];fallback=report['legacy_fallback'].get(legacy_label)
             if fallback and original_probs[index]>=fallback['threshold'] and original_probs[index]-original_probs[rank[1]]>=fallback['margin']:
                 accepted=True;label=legacy_label;confidence=float(original_probs[index])
-        if not accepted:
-            for batch,output in zip(batches,outputs[1:]):
-                values=output[0]
-                if len(values)!=len(batch['labels']) or not np.isfinite(values).all():
-                    raise VisionUnavailable('Invalid catalog batch output')
-                scaled=values/batch['temperature']; probabilities=np.exp(scaled-scaled.max()); probabilities/=probabilities.sum()
-                ranked=np.argsort(-probabilities,kind='stable')
-                candidate=batch['labels'][ranked[0]]
+        guards={guard['output']:guard['rules'] for guard in report.get('guards',[])}
+        for batch,output in zip(batches,outputs[1:]):
+            guard=guards.get(batch['output'],{})
+            if accepted and label not in guard:
+                continue
+            values=output[0]
+            if len(values)!=len(batch['labels']) or not np.isfinite(values).all():
+                raise VisionUnavailable('Invalid catalog batch output')
+            scaled=values/batch['temperature']; probabilities=np.exp(scaled-scaled.max()); probabilities/=probabilities.sum()
+            ranked=np.argsort(-probabilities,kind='stable')
+            candidate=batch['labels'][ranked[0]]
+            best=float(probabilities[ranked[0]]); gap=best-float(probabilities[ranked[1]])
+            if not accepted:
                 rule=batch['thresholds'].get(candidate)
-                if rule and probabilities[ranked[0]]>=rule['threshold'] and probabilities[ranked[0]]-probabilities[ranked[1]]>=rule['margin']:
-                    label=candidate; confidence=float(probabilities[ranked[0]]); accepted=True
-                    break
+                if rule and best>=rule['threshold'] and gap>=rule['margin']:
+                    label=candidate; confidence=best; accepted=True
+            if accepted and label in guard and candidate!=label:
+                rule=guard[label]
+                if best>=rule['threshold'] and gap>=rule['margin']:
+                    accepted=False
         if not accepted:return None
         name=self.report['names'][self.report['labels'].index(label)] if label in self.report['labels'] else label
         return {'scientific_name':label,'name':name,'confidence':round(confidence,4)}

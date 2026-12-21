@@ -25,6 +25,9 @@ def main():
     known=unknown=accepted=correct=rejected=legacy_count=legacy_accepted=legacy_correct=0;latency=[]
     by_label={name:{'count':0,'accepted':0,'correct':0} for name in supported}
     latest=extension.get('batches',[extension])[-1]
+    for guard in extension.get('guards',[]):
+        if guard['output']==latest.get('output'):
+            latest=guard
     test_rows=[records[row_id] for row_id in latest['split_manifest']['test']]
     def read_verified(row):
         raw=(ROOT/'data/photo'/row['file']).read_bytes()

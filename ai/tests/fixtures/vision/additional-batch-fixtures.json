@@ -1,0 +1,26 @@
+[
+  {
+    "file": "batch-crassula-ovata.jpg",
+    "scientificName": "Crassula ovata",
+    "source_row": 601141,
+    "license": "CC BY",
+    "author": "(c) Javier, some rights reserved (CC BY)",
+    "source_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/759570377/small.jpg"
+  },
+  {
+    "file": "batch-ginkgo-biloba.jpg",
+    "scientificName": "Ginkgo biloba",
+    "source_row": 601644,
+    "license": "CC BY",
+    "author": "(c) \u66fe\u6631\u627f Yu-Cheng Zeng, some rights reserved (CC BY)",
+    "source_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/757439898/small.jpg"
+  },
+  {
+    "file": "batch-zinnia-elegans.jpg",
+    "scientificName": "Zinnia elegans",
+    "source_row": 600483,
+    "license": "CC BY",
+    "author": "(c) Islam Galymzhanov, some rights reserved (CC BY)",
+    "source_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/714839915/small.jpg"
+  }
+]
