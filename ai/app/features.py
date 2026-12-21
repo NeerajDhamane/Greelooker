@@ -4,7 +4,6 @@ import re
 LIGHT = ['low', 'medium', 'bright', 'direct']
 SIZE = ['small', 'medium', 'large']
 HUMIDITY = ['low', 'medium', 'high']
-AREA = dict(window='bright', corner='low', centre='medium', balcony_edge='direct', desk='medium', bathroom_shelf='low')
 CLIMATE = dict(mumbai='high', chennai='high', kolkata='high', delhi='low', bangalore='medium', pune='medium', other='medium')
 FEATURE_COUNT = 20
 
@@ -42,7 +41,11 @@ def features(plant, answers, catalog):
             raise ValueError('Unverified catalog candidate')
         x[17], x[18], x[19] = 1, int(values[0]), int(values[1])
         return x
-    light_dist = min(distance(LIGHT, plant['light_requirement'], answers['sun']), distance(LIGHT, plant['light_requirement'], AREA[answers['area']]))
+    light_dist = distance(LIGHT, plant['light_requirement'], answers['sun'])
+    if (light_dist > 1 or (answers['size'] == 'small' and plant['size_category'] == 'large') or
+            (answers['room'] == 'balcony' and ('balcony' not in plant['suitable_rooms'] or
+                                              (answers['floor'] >= 10 and not plant['wind_tolerant'])))):
+        raise ValueError('Incompatible curated candidate')
     x[light_dist + 4 * int(plant['care_level'] == 'low')] = 1
     x[8 + int(answers['room'] in plant['suitable_rooms'])] = 1
     size_match = 0 if plant['size_category'] == answers['size'] else 1 if answers['size'] == 'small' and plant['size_category'] == 'large' else 2

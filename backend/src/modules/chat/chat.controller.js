@@ -70,6 +70,8 @@ const runRecommendFlow = async (message, flowState, userId) => {
   const scored = ranked.slice(0, 3)
   const requestId = await recordRecommendations(userId, 'chat', validated.data, scored.map(({ plant, score, why }) => ({ id: plant.id, score, why, features:candidateFor(plant) })), scored[0]?.modelVersion, variant)
 
+  if (!scored.length) return { reply: 'I could not find a verified match for those conditions. Try another placement or light level.', flowState: null, recommendations: [] }
+
   const lines = scored.map(
     (s, i) => `${i + 1}. ${s.plant.emoji} **${s.plant.name}** — ${s.score}% match. ${s.why}`
   )
@@ -170,16 +172,30 @@ if (intent === 'MY_TASKS') {
   }
 
   if (intent === 'WATERING_FAQ' || intent === 'LIGHT_FAQ') {
-    const catalog = await pool.query('SELECT name, emoji, water_freq, sunlight FROM plants')
-    const mentioned = findPlantMention(message, catalog.rows)
-
-    if (mentioned) {
-      const detail = intent === 'WATERING_FAQ' ? mentioned.water_freq : mentioned.sunlight
-      return ok(res, { reply: `${mentioned.emoji} ${mentioned.name}: ${detail}`, flowState: null })
-    }
-
-    const grounded = await answerWithAi(message, intent === 'WATERING_FAQ' ? 'water_requirement' : 'sun_requirement')
+    const field = intent === 'WATERING_FAQ' ? 'water_requirement' : 'sun_requirement'
+    const grounded = await answerWithAi(message, field)
+    if (grounded?.ambiguous) return ok(res, { reply: 'Which plant do you mean? Please give one full common or scientific name at a time.', flowState: null })
     if (grounded) return ok(res, { reply: grounded.reply + ' Source: ' + grounded.evidence.url, flowState: null })
+
+    // Offline fallback uses complete, unambiguous names and original facts.
+    // Imported plants have truncated display columns, so use their source record.
+    const catalog = await pool.query(`SELECT p.name, p.scientific_name, p.emoji, p.water_freq, p.sunlight,
+      p.light_requirement, k.facts AS knowledge FROM plants p
+      LEFT JOIN LATERAL (SELECT facts FROM plant_knowledge WHERE plant_id=p.id ORDER BY source_key LIMIT 1) k ON true`)
+    const text = message.toLowerCase()
+    const matches = catalog.rows.flatMap(plant => [plant.name, plant.scientific_name, plant.knowledge?.name, plant.knowledge?.scientific_name]
+      .filter(Boolean).filter(name => hasPhrase(text,name.toLowerCase())).map(name => ({plant,name:name.toLowerCase()})))
+    const maximal = matches.filter(item => !matches.some(other => item.name !== other.name && hasPhrase(other.name,item.name)))
+    const unique = [...new Set(maximal.map(item => item.plant))]
+    const mentioned = unique.length === 1 ? unique[0] : unique.length === 0 && !matches.length ? findPlantMention(message,catalog.rows.filter(plant=>plant.light_requirement)) : null
+    if (unique.length > 1) return ok(res, { reply: 'Which plant do you mean? Please give one full common or scientific name at a time.', flowState: null })
+    if (mentioned) {
+      const detail = mentioned.knowledge?.[field] || (field === 'water_requirement' ? mentioned.water_freq : mentioned.sunlight)
+      if (detail) {
+        const source = mentioned.knowledge?.url ? ' Source: ' + mentioned.knowledge.url : ''
+        return ok(res, { reply: `${mentioned.emoji} ${mentioned.knowledge?.name || mentioned.name}: ${detail}${source}`, flowState: null })
+      }
+    }
 
     return ok(res, {
       reply: intent === 'WATERING_FAQ' ? GENERIC_WATERING_TIP : GENERIC_LIGHT_TIP,

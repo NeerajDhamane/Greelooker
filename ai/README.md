@@ -7,7 +7,14 @@ is a compact linear recommendation ranker with categorical interaction features,
 initially trained on synthetic curated profiles and then fine-tuned with the
 real catalog's rule-engine labels. Retrieval uses exact source identifiers for
 recommendations and BM25-style lexical search for knowledge queries. Generated
-recommendation explanations and care answers are constrained to retrieved fields.
+recommendation explanations and care answers are constrained to retrieved fields. Name retrieval prioritizes full
+common and scientific names, supports a unique one-edit spelling correction,
+and abstains on ambiguous species or multiple plant mentions. Node validates
+care answers against the same packaged source catalog. The local retrieval
+regression set covers 22 name queries across two care fields, including spelling
+errors, ambiguous names and unsupported queries. It improved from 28/44 correct
+resolutions or abstentions to 44/44, with wrong-species answers dropping from
+four to zero on this specific regression set.
 This is a task-specific ranker and retrieval system, not an instruction-tuned LLM.
 
 ## Reproduce training and evaluation
@@ -24,12 +31,17 @@ Pop-Location
 ```
 
 The data generator calls the actual Node fallback functions and holds out entire
-quiz configurations. It never reads user events or creates fake outcome labels.
+quiz configurations and synthetic curated plant profiles. The 1,200 query groups
+use explicit sunlight as the primary observation and exclude incompatible light,
+small-space size and balcony exposure candidates before ranking. It never reads user events or creates fake outcome labels.
 `runs/training_data.json` is ignored by Git. The trained, inspectable JSON artifact
 is `app/model.json`. Training exits unsuccessfully if held-out mean absolute
 error exceeds 3 or top-three agreement falls below 90%. Startup verifies the
 artifact version, catalog hash, feature schema and quality gate. The report
-includes pre-fine-tuning and post-fine-tuning metrics. These metrics measure
+includes pre-fine-tuning and post-fine-tuning metrics. The current local model
+was fitted on 960 query groups (55,393 eligible labels) and evaluated on 240
+separate groups (7,808 labels), including unseen synthetic curated profiles.
+The benchmark is agreement with the corrected eligibility and scoring rules. These metrics measure
 agreement with the rule engine; actual plant outcomes require the Phase 5
 feedback loop and regional validation described in `data/README.md`.
 
@@ -126,7 +138,9 @@ The service loads a new valid active file on the next request. The packaged
 base model remains available for control and immediate rollback. Restore the
 previous accepted model with `python ai/training/rollback_feedback.py` or use
 `--baseline` to restore the original. A missing or invalid active artifact
-causes inference to use the packaged model.
+causes inference to use the packaged model. When the packaged base version
+changes, the worker evaluates feedback against the new base and preserves the
+old residual artifact until a new candidate passes the quality gates.
 
 Training fits a bounded pairwise ranking residual, splitting by whole users.
 Promotion requires at least 30 training users, 10 held-out users, 100 training

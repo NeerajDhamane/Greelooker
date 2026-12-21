@@ -50,6 +50,28 @@ async function verify() {
     assert.ok(recommendations.length && recommendations.some(plant=>plant.sourceUrl))
     const result = await pool.query('SELECT model_version FROM recommendation_requests WHERE user_id=$1 ORDER BY id DESC LIMIT 1',[userId])
     assert.match(result.rows[0].model_version,/^gl-local-/)
+    // Toggle only this verification process. The serving backend and its
+    // configuration remain available throughout the outage simulation.
+    const {rankPlants}=require('../src/modules/recommendations/recommendation-ranking')
+    process.env.AI_RECOMMENDER_ENABLED='false'
+    const fallback=await rankPlants(answers,false)
+    assert.deepEqual(fallback.map(item=>[item.plant.id,item.score]),recommendations.map(item=>[item.id,item.matchScore]))
+    process.env.AI_SERVICE_URL='http://127.0.0.1:1'
+    process.env.AI_TIMEOUT_MS='100'
+    process.env.AI_RECOMMENDER_ENABLED='true'
+    const outage=await rankPlants(answers,false)
+    assert.deepEqual(outage.map(item=>[item.plant.id,item.score]),fallback.map(item=>[item.plant.id,item.score]))
+    const chat = await call('/chat','POST',{message:'Pune',flowState:{flow:'recommend',step:'city',answers}})
+    assert.deepEqual(chat.recommendations.map(plant=>plant.id),recommendations.slice(0,3).map(plant=>plant.id))
+    const care = await call('/chat','POST',{message:'How often should I water Fidle Leaf Fig?'})
+    assert.match(care.reply,/Fiddle Leaf Fig:.*Source: https:\/\/plants\.windrivergreens\.com\//)
+    const ambiguous = await call('/chat','POST',{message:'How often should I water Pothos and Snake Plant?'})
+    assert.match(ambiguous.reply,/Which plant do you mean/)
+    const mixedTypo = await call('/chat','POST',{message:'How often should I water Pothos and Fidle Leaf Fig?'})
+    assert.match(mixedTypo.reply,/Which plant do you mean/)
+    const low = await call('/recommend','POST',{...answers,sun:'low'})
+    const direct = await call('/recommend','POST',{...answers,sun:'direct'})
+    assert.ok(!direct.some(plant=>low.some(other=>other.id===plant.id)), 'Low-light and direct-sun candidates must not overlap')
     const vision = await call('/plants/identify/info')
     assert.equal(vision.status,'ready')
     assert.ok(vision.species.length>=8)
@@ -69,7 +91,7 @@ async function verify() {
     assert.ok(await call('/admin/summary'))
     assert.ok(Array.isArray(await call('/admin/inventory')))
     console.log('Signup, password sign-in, customer access denial and administrator API passed.')
-    console.log('Local frontend, API, database, catalog, real recommendation model, photo recognition and unknown rejection passed.')
+    console.log('Local frontend, API, database, catalog, real recommendation model and outage fallback, chat RAG, ambiguous queries, light constraints, photo recognition and unknown rejection passed.')
     console.log('Live payment and SMS delivery are disabled. No external AI API was used.')
   } finally {
     if(userId)await pool.query('DELETE FROM users WHERE id=$1',[userId])

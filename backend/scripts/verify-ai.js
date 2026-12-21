@@ -50,14 +50,14 @@ async function verify() {
     const care = await call('/chat',{message:'How often should I water Fiddle Leaf Fig?'})
     assert.match(care.reply,/Fiddle Leaf Fig:.*Source: https:\/\/plants\.windrivergreens\.com\//)
     const tracked = await pool.query('SELECT model_version FROM recommendation_requests WHERE user_id=$1 ORDER BY id',[userId])
-    assert.equal(tracked.rows[0].model_version,'rules-v2')
+    assert.equal(tracked.rows[0].model_version,'rules-v3')
     assert.match(tracked.rows[1].model_version,/^gl-local-/)
     assert.equal(tracked.rows[2].model_version,tracked.rows[1].model_version)
     child.kill(); await exited; child=undefined
     const recovered = await call('/recommend',answers)
     assert.deepEqual(pairs(recovered),pairs(rules))
     const latest = await pool.query('SELECT model_version FROM recommendation_requests WHERE user_id=$1 ORDER BY id DESC LIMIT 1',[userId])
-    assert.equal(latest.rows[0].model_version,'rules-v2')
+    assert.equal(latest.rows[0].model_version,'rules-v3')
     console.log('Real quiz and chat used local model, recorded model version, matched baseline, and fell back after Python stopped.')
   } finally {
     if(child && child.exitCode===null) { const exited=once(child,'exit'); child.kill(); await exited }

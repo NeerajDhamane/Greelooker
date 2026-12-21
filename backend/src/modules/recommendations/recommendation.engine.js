@@ -12,19 +12,6 @@
 const LIGHT_LEVELS = ['low', 'medium', 'bright', 'direct']
 const HUMIDITY_LEVELS = ['low', 'medium', 'high']
 
-// A room's typical light exposure is a weaker, secondary signal — the
-// `area` answer (e.g. "near the window" vs "centre of the room") is a
-// more precise proxy for actual light than the room type alone, so it
-// gets slightly more weight when the two disagree.
-const AREA_LIGHT_HINT = {
-  window: 'bright',
-  corner: 'low',
-  centre: 'medium',
-  balcony_edge: 'direct',
-  desk: 'medium',
-  bathroom_shelf: 'low',
-}
-
 const CITY_HUMIDITY = {
   mumbai: 'high',
   chennai: 'high',
@@ -47,22 +34,25 @@ const LIGHT_LABEL = { low: 'low', medium: 'medium indirect', bright: 'bright ind
 
 const levelDistance = (levels, a, b) => Math.abs(levels.indexOf(a) - levels.indexOf(b))
 
+const RULE_MODEL_VERSION = 'rules-v3'
+
+function eligibleCurated(plant, answers) {
+  const distance = levelDistance(LIGHT_LEVELS, plant.light_requirement, answers.sun)
+  return distance <= 1 && !(answers.size === 'small' && plant.size_category === 'large') &&
+    (answers.room !== 'balcony' || (plant.suitable_rooms?.includes('balcony') && (answers.floor < 10 || plant.wind_tolerant)))
+}
+
 const scorePlant = (plant, answers) => {
   const reasons = []
 
-  // Effective light: take whichever of the area-hint or stated sun
-  // answer is CLOSER to this plant's requirement (area is the more
-  // precise signal, but a strong sun answer can override it).
-  const areaHint = AREA_LIGHT_HINT[answers.area]
-  const distToArea = levelDistance(LIGHT_LEVELS, plant.light_requirement, areaHint)
-  const distToSun = levelDistance(LIGHT_LEVELS, plant.light_requirement, answers.sun)
-  const lightDist = Math.min(distToArea, distToSun)
-
-  const lowCareBonus = plant.care_level === 'low' ? 10 : 0 // hardier plants forgive light mismatches
-  let lightScore = Math.max(0, 30 - lightDist * 10) + lowCareBonus
-  lightScore = Math.min(lightScore, 30)
-  if (lightDist === 0) reasons.push(`thrives in ${LIGHT_LABEL[plant.light_requirement]} light`)
-  else if (lowCareBonus) reasons.push('tolerant of a range of light conditions')
+  // The stated sunlight is the primary observation. Placement is only a
+  // location hint, and cannot override the user's explicit light conditions.
+  if (!eligibleCurated(plant, answers)) return null
+  const lightDist = levelDistance(LIGHT_LEVELS, plant.light_requirement, answers.sun)
+  const lowCareBonus = plant.care_level === 'low' && lightDist === 1 ? 5 : 0
+  const lightScore = 30 - lightDist * 10 + lowCareBonus
+  if (lightDist === 0) reasons.push(`matches the recorded ${LIGHT_LABEL[plant.light_requirement]} light requirement`)
+  else reasons.push(`light differs from its preferred ${LIGHT_LABEL[plant.light_requirement]} level; monitor its response`)
 
   // Room suitability
   const roomMatch = plant.suitable_rooms?.includes(answers.room)
@@ -111,4 +101,4 @@ const scorePlant = (plant, answers) => {
   return { score: Math.max(0, Math.min(100, score)), why }
 }
 
-module.exports = { scorePlant, LIGHT_LEVELS, HUMIDITY_LEVELS, CITY_LABEL, ROOM_LABEL, LIGHT_LABEL }
+module.exports = { RULE_MODEL_VERSION, eligibleCurated, scorePlant, LIGHT_LEVELS, HUMIDITY_LEVELS, CITY_LABEL, ROOM_LABEL, LIGHT_LABEL }

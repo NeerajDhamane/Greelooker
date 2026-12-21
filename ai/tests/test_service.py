@@ -54,6 +54,7 @@ class LocalServiceTest(unittest.TestCase):
         self.assertIsNotNone(result)
         self.assertIn(result['evidence']['water_requirement'],result['reply'])
         self.assertIsNone(self.post('/answer/care',{'query':'water imaginary plant xyz','field':'water_requirement'}).json()['answer'])
+        self.assertEqual(self.post('/answer/care',{'query':'water Pothos and Fidle Leaf Fig','field':'water_requirement'}).json(),{'status':'ambiguous','answer':None})
 
 
 if __name__ == '__main__':

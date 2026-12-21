@@ -117,14 +117,23 @@ def main():
     model_dir=Path(os.environ.get('GL_FEEDBACK_MODEL_DIR',ROOT/'models'))
     active=model_dir/'feedback-active.json'
     from app.feedback_model import load_feedback
-    incumbent=load_feedback(active,base) if active.exists() else None
+    incumbent = None
+    if active.exists():
+        # A newly evaluated base invalidates old residuals. Keep the previous
+        # artifact on disk, but train against the new base and quality gates.
+        try:
+            incumbent = load_feedback(active,base)
+        except (OSError, ValueError, KeyError, TypeError):
+            # Inference already ignores invalid or obsolete artifacts.
+            # The worker must also be able to recover by learning from the base.
+            incumbent = None
     result=train(dataset['groups'],base['weights'],load_catalog(),incumbent['residual'] if incumbent else None)
     if result['status']=='accepted':
         artifact={'schema_version':1,'base_version':base['version'],'incumbent_version':incumbent['version'] if incumbent else base['version'],'catalog_sha256':catalog_hash(),**result}
         artifact['version']='gl-local-'+hashlib.sha256(json.dumps(artifact,sort_keys=True).encode()).hexdigest()[:16]
         write_atomic(model_dir/f"{artifact['version']}.json",artifact)
         if args.promote:
-            if active.exists(): write_atomic(model_dir/'feedback-previous.json',json.loads(active.read_text(encoding='utf-8')))
+            if incumbent is not None: write_atomic(model_dir/'feedback-previous.json',incumbent)
             write_atomic(active,artifact)
     write_atomic(args.report,result)
     print(json.dumps(result,indent=2))

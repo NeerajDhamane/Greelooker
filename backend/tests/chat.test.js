@@ -23,3 +23,12 @@ test('guided answers validate floor and city input', () => {
   assert.equal(extractRecommendField('city', 'Pune'), 'pune')
   assert.equal(extractRecommendField('city', '123'), null)
 })
+
+
+test('guided light answers accept literal categories and resolve specificity', () => {
+  for (const [input,expected] of [['low','low'],['direct','direct'],['bright indirect light','bright'],['medium indirect light','medium'],['low or bright',null]]) {
+    assert.equal(extractRecommendField('sun',input),expected)
+  }
+  assert.equal(extractRecommendField('room','bedroom or office'),null)
+  assert.equal(extractRecommendField('area','bathroom shelf'),'bathroom_shelf')
+})

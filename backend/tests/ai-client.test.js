@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict')
 const { test } = require('node:test')
-const { createAiClient, rankWithAi } = require('../src/modules/recommendations/ai-client')
+const { createAiClient, rankWithAi, answerWithAi } = require('../src/modules/recommendations/ai-client')
 const token = 'test-only-local-inference-token-12345'
 const version = 'gl-local-0123456789abcdef'
 const answers = {room:'bedroom',floor:2,sun:'medium',size:'small',area:'window',city:'pune'}
@@ -40,4 +40,14 @@ test('slow service aborts and returns fallback sentinel', async () => {
     options.signal.addEventListener('abort',()=>{clearTimeout(timer);reject(options.signal.reason)},{once:true})
   })})
   assert.equal(await rankWithAi(answers,candidates,client),null)
+})
+
+
+test('grounded care rejects invented evidence even when the source URL is real', async () => {
+  const source = require('../../ai/data/plants.json')[0]
+  const answer = {reply:`${source.name}: ${source.water_requirement}`,evidence:source}
+  const client = createAiClient({...config,fetchImpl:async()=>Response.json({answer})})
+  assert.deepEqual(await answerWithAi('water Alocasia Amazonica','water_requirement',client),answer)
+  answer.reply = 'Water daily without checking the soil.'
+  assert.equal(await answerWithAi('water Alocasia Amazonica','water_requirement',client),null)
 })

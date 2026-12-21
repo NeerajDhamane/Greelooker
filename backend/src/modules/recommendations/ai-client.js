@@ -1,4 +1,5 @@
 const { createHash } = require('node:crypto')
+const sourceCatalog = new Map(require('../../../../ai/data/plants.json').map(row=>[row.url,row]))
 const DEFAULT_TIMEOUT = 1500
 const COOLDOWN = 30_000
 const serviceUrl=()=>process.env.AI_SERVICE_URL||(process.env.AI_SERVICE_HOSTPORT?'http://'+process.env.AI_SERVICE_HOSTPORT:'http://127.0.0.1:8000')
@@ -70,7 +71,9 @@ async function rankWithAi(answers, candidates, ai = getAiClient(), useFeedback =
       seen.add(result.id)
       let why = original.why
       if (!original.plant.light_requirement) {
-        if (result.evidence?.url !== original.plant.knowledge.url || typeof result.why !== 'string' || result.why.length > 500 || !result.why) throw new Error('Missing recommendation evidence')
+        const facts = original.plant.knowledge
+        const evidenceKeys = ['url','name','scientific_name','sun_requirement','water_requirement','plant_height']
+        if (evidenceKeys.some(key=>result.evidence?.[key] !== facts[key]) || result.why !== original.why) throw new Error('Invalid recommendation evidence')
         why = result.why
       }
       return { plant:original.plant, score:result.score, why, modelVersion:data.model_version }
@@ -82,9 +85,12 @@ async function rankWithAi(answers, candidates, ai = getAiClient(), useFeedback =
 async function answerWithAi(query, field, ai = getAiClient()) {
   if (!ai) return null
   return ai.request('/answer/care', { query, field }, data => {
-    if (data?.answer === null) return null
+    if (data?.answer === null) return data.status === 'ambiguous' ? { ambiguous:true } : null
     const answer = data?.answer
-    if (typeof answer?.reply !== 'string' || answer.reply.length > 1000 || typeof answer.evidence?.url !== 'string' || !answer.evidence.url.startsWith('https://plants.windrivergreens.com/')) throw new Error('Invalid care answer')
+    const source = sourceCatalog.get(answer?.evidence?.url)
+    if (!source || !['water_requirement','sun_requirement'].includes(field) ||
+        answer.evidence.name !== source.name || answer.evidence.scientific_name !== source.scientific_name ||
+        answer.evidence[field] !== source[field] || answer.reply !== `${source.name}: ${source[field]}`) throw new Error('Invalid care answer')
     return answer
   })
 }

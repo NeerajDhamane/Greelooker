@@ -41,8 +41,16 @@ def evaluate(groups, catalog, weights):
 def main():
     catalog = load_catalog()
     dataset = json.loads((ROOT/'runs/training_data.json').read_text(encoding='utf-8'))
+    if dataset.get('schema_version') != 2 or dataset.get('teacher') != 'rules-v3':
+        raise ValueError('Regenerate training data with the current eligibility rules')
     train = [g for g in dataset['groups'] if g['split'] == 'train']
     test = [g for g in dataset['groups'] if g['split'] == 'test']
+    train_queries = {json.dumps(g['answers'],sort_keys=True) for g in train}
+    test_queries = {json.dumps(g['answers'],sort_keys=True) for g in test}
+    train_profiles = {p['plant']['id'] for g in train for p in g['candidates'] if p['plant'].get('light_requirement')}
+    test_profiles = {p['plant']['id'] for g in test for p in g['candidates'] if p['plant'].get('light_requirement')}
+    if train_queries & test_queries or train_profiles & test_profiles or len(test) < 200:
+        raise ValueError('Held-out quiz configurations and curated profiles must be disjoint')
     x, y = matrix(train, catalog, curated_only=True)
     initial = np.linalg.lstsq(x, y, rcond=None)[0]
     x_all, y_all = matrix(train, catalog)
@@ -52,7 +60,7 @@ def main():
     metrics = evaluate(test, catalog, weights)
     if metrics['mae'] > 3 or metrics['top3_agreement'] < .9:
         raise SystemExit(f'Quality gate failed: {metrics}')
-    artifact = {'schema_version':1,'teacher':dataset['teacher'],'catalog_sha256':catalog_hash(),'weights':[round(float(w),10) for w in weights], 'evaluation':metrics,'training_queries':len(train),'training_labels':len(y_all),'before_fine_tuning':baseline}
+    artifact = {'schema_version':2,'teacher':dataset['teacher'],'catalog_sha256':catalog_hash(),'weights':[round(float(w),10) for w in weights], 'evaluation':metrics,'training_queries':len(train),'training_labels':len(y_all),'before_fine_tuning':baseline}
     assert len(artifact['weights']) == FEATURE_COUNT
     artifact['version'] = 'gl-local-' + hashlib.sha256(json.dumps(artifact,sort_keys=True).encode()).hexdigest()[:16]
     target = ROOT/'app/model.json'

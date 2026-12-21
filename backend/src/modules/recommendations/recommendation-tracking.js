@@ -1,6 +1,7 @@
 const pool = require('../../config/database')
+const { RULE_MODEL_VERSION } = require('./recommendation.engine')
 
-async function recordRecommendations(userId, source, answers, results, modelVersion = 'rules-v2', variant = 'control') {
+async function recordRecommendations(userId, source, answers, results, modelVersion = RULE_MODEL_VERSION, variant = 'control') {
   const payload = results.map((item, index) => ({plant_id:item.id,rank:index+1,score:item.matchScore??item.score,explanation:item.why,features:item.features??null}))
   const {rows}=await pool.query(`WITH request AS (
     INSERT INTO recommendation_requests(user_id,source,answers,model_version,experiment_variant)

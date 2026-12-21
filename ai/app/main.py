@@ -20,7 +20,7 @@ def load_model():
     artifact = json.loads(MODEL_PATH.read_text(encoding='utf-8'))
     version = artifact.pop('version')
     expected = 'gl-local-' + hashlib.sha256(json.dumps(artifact,sort_keys=True).encode()).hexdigest()[:16]
-    if version != expected or artifact['catalog_sha256'] != catalog_hash() or artifact['schema_version'] != 1:
+    if version != expected or artifact['catalog_sha256'] != catalog_hash() or artifact['schema_version'] != 2:
         raise RuntimeError('Model or catalog integrity check failed')
     if len(artifact['weights']) != FEATURE_COUNT or not all(math.isfinite(w) for w in artifact['weights']):
         raise RuntimeError('Invalid weights')
@@ -112,6 +112,6 @@ def create_app():
 
     @app.post('/answer/care',dependencies=[Depends(authorize)])
     def care(request: CareRequest):
-        return {'answer':retriever.care(request.query,request.field)}
+        return retriever.care_result(request.query,request.field)
 
     return app

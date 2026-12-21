@@ -12,8 +12,8 @@ const INTENTS = {
   MY_PLANTS: ['list my plants', 'show my plants', 'what plants do i have', 'how many plants do i have', 'how many plants'],
   PLANT_HEALTH: ['how is my', 'how\'s my', 'health of my', 'is my', 'doing well'],
   RECOMMEND_START: ['recommend', 'suggest a plant', 'suggest me', 'which plant should', 'help me choose', 'what plant should', 'find me a plant', 'plant for my'],
-  WATERING_FAQ: ['water', 'watering', 'how often should i water', 'thirsty'],
-  LIGHT_FAQ: ['light', 'sun', 'sunlight', 'shade', 'window'],
+  WATERING_FAQ: ['water', 'watering', 'how often should i water', 'thirsty', 'soil moisture', 'how much moisture'],
+  LIGHT_FAQ: ['light', 'sun', 'sunlight', 'shade', 'window', 'lighting', 'sun exposure'],
   PROBLEM_YELLOW: ['yellow leaves', 'leaves turning yellow', 'turning yellow', 'yellowing', 'leaf yellow', 'leaves yellow'],
   PROBLEM_BROWN: ['brown tips', 'brown leaves', 'browning', 'crispy leaves', 'turning brown'],
   PROBLEM_DROOPING: ['drooping', 'wilting', 'falling over', 'limp'],
@@ -67,10 +67,10 @@ const ROOM_KEYWORDS = {
 }
 
 const SUN_KEYWORDS = {
-  low: ['low light', 'dark', 'barely any light', 'no sun', 'shade'],
+  low: ['low', 'low light', 'dark', 'barely any light', 'no sun', 'shade'],
   medium: ['medium', 'indirect light', 'some light'],
-  bright: ['bright', 'lots of light', 'well lit'],
-  direct: ['direct sun', 'full sun', 'direct sunlight', 'all day sun'],
+  bright: ['bright', 'bright indirect light', 'bright indirect', 'lots of light', 'well lit'],
+  direct: ['direct', 'direct sun', 'full sun', 'direct sunlight', 'all day sun'],
 }
 
 const SIZE_KEYWORDS = {
@@ -99,10 +99,11 @@ const CITY_KEYWORDS = {
 
 const extractFromKeywords = (message, keywordMap) => {
   const text = message.toLowerCase()
-  for (const [value, keywords] of Object.entries(keywordMap)) {
-    if (keywords.some((kw) => hasPhrase(text, kw))) return value
-  }
-  return null
+  const matches = Object.entries(keywordMap).flatMap(([value,keywords])=>keywords
+    .filter(keyword=>hasPhrase(text,keyword)).map(keyword=>({value,keyword})))
+  const specific = matches.filter(match=>!matches.some(other=>match.keyword!==other.keyword && hasPhrase(other.keyword,match.keyword)))
+  const values = [...new Set(specific.map(match=>match.value))]
+  return values.length === 1 ? values[0] : null
 }
 
 const extractFloor = (message) => {
