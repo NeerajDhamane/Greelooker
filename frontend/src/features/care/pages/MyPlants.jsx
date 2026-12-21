@@ -1,6 +1,6 @@
 import {useRef,useState} from 'react'
 import {Link} from 'react-router-dom'
-import {Plus,Search,Sprout,Clock,MapPin} from 'lucide-react'
+import {Plus,Search,Sprout} from 'lucide-react'
 import Sidebar from '../../../components/Sidebar'
 import WishlistPanel from '../components/WishlistPanel'
 import PhotoIdentifier from '../components/PhotoIdentifier'
@@ -25,18 +25,19 @@ export default function MyPlants(){
   const rooms=['All rooms',...new Set(plants.map(plant=>plant.room).filter(Boolean))]
   const effectiveRoom=rooms.includes(activeRoom)?activeRoom:'All rooms'
   const filtered=plants.filter(plant=>(effectiveRoom==='All rooms'||plant.room===effectiveRoom)&&[plant.name,plant.nickname,plant.scientificName,plant.room].some(value=>value?.toLowerCase().includes(search.toLowerCase())))
-  const due=plants.reduce((sum,plant)=>sum+(plant.schedules||[]).filter(item=>['due','overdue'].includes(item.state)).length,0)
+  const due=plants.filter(plant=>plant.survival!=='died'&&plant.schedules?.some(item=>['due','overdue'].includes(item.state))).length
+  const lost=plants.filter(plant=>plant.survival==='died').length
   const showHistory=plant=>{setHistoryPlant(String(plant.id));historyRef.current?.scrollIntoView({block:'start',behavior:'auto'})}
   const close=()=>setDialog(null)
   return <div className="care-shell">
     <Sidebar/>
     <main className="care-main">
-      <header className="care-page-heading"><div><h1>My Plants</h1><p>Manage each plant, its location and its care routine.</p></div>
+      <header className="care-page-heading"><div><h1>My Plants</h1><p>{plants.length} plants across {rooms.length-1} rooms</p></div>
         <div className="care-actions"><button type="button" className="care-button secondary" onClick={()=>discoveryRef.current?.scrollIntoView({block:'start'})}>Identify plant</button><button type="button" className="care-button primary" onClick={()=>setDialog({type:'add'})}><Plus size={18}/> Add plant</button></div></header>
-      <div className="care-metrics">
-        <div><Sprout/><strong>{plants.length}</strong><span>Plants</span></div>
-        <div><Clock/><strong>{due}</strong><span>Care tasks due</span></div>
-        <div><MapPin/><strong>{rooms.length-1}</strong><span>Locations</span></div>
+      <div className="care-metrics care-original-metrics">
+        <div><span>✅</span><strong>{plants.length-due-lost}</strong><span>No care due</span></div>
+        <div><span>⚠️</span><strong>{due}</strong><span>Needs care</span></div>
+        <div><span>❌</span><strong>{lost}</strong><span>Plant died</span></div>
       </div>
       <div className="care-toolbar">
         <label className="care-search"><Search size={18}/><input aria-label="Search your plants" placeholder="Search your plants…" value={search} onChange={e=>setSearch(e.target.value)}/></label>

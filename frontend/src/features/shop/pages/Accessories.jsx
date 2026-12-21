@@ -4,15 +4,116 @@ import { useState, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import api from '../../../api/client'
 import toast from 'react-hot-toast'
+import { useAuth } from '../../auth/useAuth'
 import { useCart } from '../useCart'
 import PlantPurchaseAction from '../components/PlantPurchaseAction'
 import CartDrawer from '../components/CartDrawer'
-import ShopHeader from '../components/ShopHeader'
 import { useShopCatalog } from '../useShopCatalog'
 import ProductCard from '../components/ProductCard'
-import { Check } from 'lucide-react'
+import { Search, User, ShoppingCart, Check } from 'lucide-react'
 
 // ── SHOP NAV ──────────────────────────────────────────────────────────────────
+const ShopNav = ({ cartCount, onCartOpen, isMobile, search, onSearch }) => {
+  const { user } = useAuth()
+  const [openMenu, setOpenMenu]   = useState(null)
+
+  const menus = {
+    'Plants':               ['Indoor Plants','Air Purifying Plants','Aromatic Plants','Low Maintenance','Flowering Plants','Hanging Plants','Aquatic Plants','Lucky Plants','Rare & Exotic'],
+    'Seeds':                ['Vegetable Seeds','Flower Seeds','Herb Seeds','Microgreen Seeds','Fruit Seeds'],
+    'Sustainable':          ['Eco Pots','Biodegradable Bags','Organic Fertilisers'],
+    'Gardening Kits':       null,
+    'Gardening Essentials': null,
+    'Accessories':          null,
+    'Bulbs':                null,
+  }
+
+  return (
+    <div style={{ background:'var(--surface)', borderBottom:'1.5px solid var(--border)', position:'sticky', top:0, zIndex:100, boxShadow:'0 2px 8px rgba(0,0,0,0.06)' }}>
+      <div style={{ display:'flex', alignItems:'center', gap:'12px', padding: isMobile ? '0 16px' : '0 32px', height:'56px', maxWidth:'1440px', margin:'0 auto' }}>
+
+        <Link to="/" style={{ textDecoration:'none', flexShrink:0 }}>
+          <span style={{ fontFamily:"'Playfair Display',serif", fontSize: isMobile ? '18px' : '20px', fontWeight:'700', color:'var(--text-hero)' }}>
+            Gree<span style={{ color:'var(--accent)' }}>Looker</span>
+          </span>
+        </Link>
+
+        {/* Desktop nav */}
+        {!isMobile && (
+          <div style={{ display:'flex', alignItems:'center', flex:1, justifyContent:'center' }}>
+            {Object.keys(menus).map(name => (
+              <div key={name} style={{ position:'relative' }}
+                onMouseEnter={() => menus[name] && setOpenMenu(name)}
+                onMouseLeave={() => setOpenMenu(null)}>
+                <button style={{ display:'flex', alignItems:'center', gap:'3px', padding:'8px 14px', border:'none', background:'transparent', color: openMenu===name ? 'var(--accent)' : 'var(--text-body)', fontWeight: openMenu===name ? '700' : '500', fontSize:'13px', cursor:'pointer', fontFamily:"'DM Sans',sans-serif", whiteSpace:'nowrap', borderBottom: openMenu===name ? '2px solid var(--accent)' : '2px solid transparent', transition:'all 0.15s' }}>
+                  {name}{menus[name] && <span style={{ fontSize:'8px' }}>▾</span>}
+                </button>
+                {openMenu===name && menus[name] && (
+                  <div style={{ position:'absolute', top:'100%', left:0, background:'var(--surface)', border:'1.5px solid var(--border)', borderRadius:'8px', padding:'8px 0', minWidth:'220px', zIndex:999, boxShadow:'0 8px 24px rgba(0,0,0,0.12)' }}>
+                    {menus[name].map(item => (
+                      <div key={item} style={{ padding:'9px 20px', fontSize:'13px', color:'#444', cursor:'pointer', transition:'background 0.15s' }}
+                        onMouseEnter={e => { e.currentTarget.style.background='var(--pill)'; e.currentTarget.style.color='var(--accent)' }}
+                        onMouseLeave={e => { e.currentTarget.style.background='transparent'; e.currentTarget.style.color='#444' }}>
+                        {item}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Mobile search */}
+        {isMobile && (
+          <div style={{ flex:1, position:'relative' }}>
+            <span style={{ position:'absolute', left:'10px', top:'50%', transform:'translateY(-50%)', color:'var(--text-muted)', display:'flex' }}><Search size={14} /></span>
+            <input type="text" value={search} onChange={event=>onSearch(event.target.value)} placeholder="Search plants, pots..."
+              style={{ width:'100%', padding:'8px 12px 8px 30px', borderRadius:'20px', border:'1.5px solid var(--border)', background:'var(--pill)', fontSize:'13px', fontFamily:"'DM Sans',sans-serif", color:'var(--text-body)', outline:'none', boxSizing:'border-box' }} />
+          </div>
+        )}
+
+        <div style={{ display:'flex', alignItems:'center', gap: isMobile ? '8px' : '12px', flexShrink:0 }}>
+          {/* Desktop search */}
+          {!isMobile && (
+            <div style={{ position:'relative' }}>
+              <span style={{ position:'absolute', left:'12px', top:'50%', transform:'translateY(-50%)', color:'var(--text-muted)', display:'flex' }}><Search size={14} /></span>
+              <input type="text" value={search} onChange={event=>onSearch(event.target.value)} placeholder="Search plants, pots, tools..."
+                style={{ padding:'9px 16px 9px 34px', borderRadius:'14px', border:'1.5px solid var(--border)', background:'var(--bg)', fontSize:'13px', fontFamily:"'DM Sans',sans-serif", color:'var(--text-body)', outline:'none', width:'220px', transition:'border 0.2s' }}
+                onFocus={e => e.target.style.borderColor='var(--accent)'}
+                onBlur={e => e.target.style.borderColor='var(--border)'} />
+            </div>
+          )}
+          {!isMobile && (
+            <Link to={user ? '/settings' : '/login'} style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:'2px', textDecoration:'none', padding:'4px 10px', color:'var(--text-body)' }}>
+              <User size={18} />
+              <span style={{ fontSize:'10px', fontWeight:'600' }}>{user ? 'Profile' : 'Log in'}</span>
+            </Link>
+          )}
+          <button aria-label="Open shopping cart" onClick={onCartOpen} style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:'2px', background:'none', border:'none', cursor:'pointer', padding:'4px 8px', color:'var(--text-body)', position:'relative' }}>
+            <ShoppingCart size={20} />
+            {!isMobile && <span style={{ fontSize:'10px', fontWeight:'600' }}>Cart</span>}
+            {cartCount > 0 && <span style={{ position:'absolute', top:'0', right:'2px', background:'var(--accent)', color:'#fff', fontSize:'9px', fontWeight:'700', padding:'1px 5px', borderRadius:'50px', minWidth:'16px', textAlign:'center' }}>{cartCount}</span>}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile category chips — horizontal scroll */}
+      {isMobile && (
+        <div style={{ display:'flex', gap:'8px', padding:'8px 16px', overflowX:'auto', borderTop:'1px solid #f0f0f0' }}
+          // hide scrollbar
+          className="hide-scrollbar">
+          <style>{`.hide-scrollbar::-webkit-scrollbar{display:none}`}</style>
+          {Object.keys(menus).map(name => (
+            <button key={name} style={{ flexShrink:0, padding:'6px 14px', borderRadius:'20px', border:'1.5px solid var(--border)', background:'var(--surface)', fontSize:'12px', fontWeight:'500', color:'var(--text-body)', cursor:'pointer', fontFamily:"'DM Sans',sans-serif", whiteSpace:'nowrap' }}>
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 // ── FILTER SIDEBAR (Desktop) ──────────────────────────────────────────────────
 const FilterSidebar = ({ filters, setFilters, products }) => {
   const countBy = (key,value) => products.filter(product => Array.isArray(product[key]) ? product[key].includes(value) : product[key]===value).length
@@ -194,10 +295,10 @@ const Accessories = () => {
   const [sortBy, setSortBy]         = useState('featured')
   const [viewMode, setViewMode]     = useState('grid')
   const [sheetMode, setSheetMode]   = useState(null) // 'filter' | 'sort' | null
-  const [isMobile, setIsMobile]     = useState(window.innerWidth < 768)
+  const [isMobile, setIsMobile]     = useState(window.innerWidth <= 768)
 
   useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth < 768)
+    const handleResize = () => setIsMobile(window.innerWidth <= 768)
     window.addEventListener('resize', handleResize)
     return () => window.removeEventListener('resize', handleResize)
   }, [])
@@ -209,7 +310,7 @@ const Accessories = () => {
   }
 
   let filtered = products.filter(p => {
-    const matchSearch=[p.name,p.description,p.category].some(value=>value?.toLowerCase().includes(search.toLowerCase()))
+    if(search.trim()&&![p.name,p.category,p.description].some(value=>value?.toLowerCase().includes(search.trim().toLowerCase())))return false
     const matchCategory     = !filters.category?.length     || filters.category.includes(p.category)
     const matchPriceMin     = !filters.priceMin              || p.price >= Number(filters.priceMin)
     const matchPriceMax     = !filters.priceMax              || p.price <= Number(filters.priceMax)
@@ -217,7 +318,7 @@ const Accessories = () => {
     const matchLight        = !filters.light?.length         || (p.light && filters.light.includes(p.light))
     const matchSeason       = !filters.season?.length        || (p.season && filters.season.some(s => p.season.includes(s)))
     const matchGrowth       = !filters.growth?.length        || (p.growth && filters.growth.includes(p.growth))
-    return matchSearch && matchCategory && matchPriceMin && matchPriceMax && matchAvailability && matchLight && matchSeason && matchGrowth
+    return matchCategory && matchPriceMin && matchPriceMax && matchAvailability && matchLight && matchSeason && matchGrowth
   })
 
   const activeSortBy = filters.sortBy || sortBy
@@ -232,14 +333,14 @@ const Accessories = () => {
     const plant = current?.plant
     const product = plant?.purchaseAvailable && products.find(item => item.id === plant.productId && item.category === 'Plants' && item.availability === 'instock')
     return <div style={{minHeight:'100vh',background:'var(--bg)'}}>
-      <ShopHeader source="accessories" cartCount={cartCount} onCartOpen={()=>setCartOpen(true)}/>
+      <ShopNav cartCount={cartCount} onCartOpen={() => setCartOpen(true)} isMobile={isMobile} search={search} onSearch={setSearch} />
       <main style={{padding:24,maxWidth:560,margin:'auto'}}>
         <Link to="/accessories">Browse all products</Link>
         <h1>{plant?.name || 'Find plant in shop'}</h1>
         {(!current || loading) && <p role="status">Finding plant…</p>}
         {catalogError && <p role="alert">{catalogError}</p>}
         {current?.error && <p role="alert">Plant could not be found. Please try again.</p>}
-        {product && <ProductCard product={product} onAddToCart={addToCart} view="grid" />}
+        {product && <><ProductCard product={product} onAddToCart={addToCart} isMobile={isMobile} view="grid" /></>}
         {plant && !product && !loading && !catalogError && <><p>This plant is currently unavailable in the shop.</p><PlantPurchaseAction plant={{id:plant.plantId,purchaseAvailable:false}} /></>}
       </main>
       {cartOpen && <CartDrawer cart={cart} onClose={() => setCartOpen(false)} onRemove={removeFromCart} onChangeQty={changeQty} isMobile={isMobile} />}
@@ -248,7 +349,7 @@ const Accessories = () => {
 
   return (
     <div style={{ minHeight:'100vh', background:'var(--bg)', display:'flex', flexDirection:'column' }}>
-      <ShopHeader source="accessories" cartCount={cartCount} search={search} onSearch={setSearch} onCartOpen={()=>setCartOpen(true)}/>
+      <ShopNav cartCount={cartCount} onCartOpen={() => setCartOpen(true)} isMobile={isMobile} search={search} onSearch={setSearch} />
 
       {loading && <p role="status" style={{padding:12}}>Loading shop catalog…</p>}
       {catalogError && <p role="alert" style={{padding:12}}>{catalogError}</p>}

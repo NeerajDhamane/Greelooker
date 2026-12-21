@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {Link} from 'react-router-dom'
-import {CalendarDays,CheckCircle2,ChevronRight,Clock,Sprout} from 'lucide-react'
+import {CheckCircle2,ChevronRight,Sprout} from 'lucide-react'
 import toast from 'react-hot-toast'
 import Sidebar from '../../../components/Sidebar'
 import {useAuth} from '../../auth/useAuth'
@@ -15,6 +15,7 @@ export default function Dashboard(){
   const care=useCareResource('/users/care-tasks')
   const history=useCareResource('/users/care-log?limit=5')
   const [busy,setBusy]=useState({})
+  const [seasonalOpen,setSeasonalOpen]=useState(false)
   const plants=Array.isArray(collection.data)?collection.data:[]
   const tasks=Array.isArray(care.data)?care.data:[]
   const logs=Array.isArray(history.data)?history.data:[]
@@ -35,11 +36,18 @@ export default function Dashboard(){
   return <div className="care-shell">
     <Sidebar/>
     <main className="care-main">
-      <header className="care-page-heading"><div><p className="care-date"><CalendarDays size={16}/>{now.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</p><h1>{greeting}, {user?.name||'gardener'}</h1><p>Your plant care, at a glance.</p></div><Link to="/myplants" className="care-button primary">Manage plants <ChevronRight size={18}/></Link></header>
-      <div className="care-metrics">
-        <div><Sprout/><strong>{collection.loading?'—':plants.length}</strong><span>My plants</span></div>
-        <div><Clock/><strong>{care.loading?'—':tasks.length}</strong><span>Due care tasks</span></div>
-        <div><CheckCircle2/><strong>{collection.loading?'—':scheduled}</strong><span>Plants with schedules</span></div>
+      <header className="care-page-heading"><div><h1>{greeting}, {user?.name||'gardener'} 🌿</h1><p>{now.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</p></div><Link to="/myplants" className="care-button primary">Manage plants <ChevronRight size={18}/></Link></header>
+      <section aria-label="Seasonal plant care">
+        <p className="care-original-label">🌦️ This month</p>
+        <div className="care-seasonal">
+          <button type="button" aria-expanded={seasonalOpen} onClick={()=>setSeasonalOpen(value=>!value)}><span>{now.toLocaleDateString('en-IN',{month:'long'})}</span> Seasonal plant care <span>{seasonalOpen?'▲':'▼'}</span></button>
+          {seasonalOpen&&<div><p>Check the soil and light conditions for each plant before changing its routine.</p><Link to="/myplants">Review your individual care schedules</Link></div>}
+        </div>
+      </section>
+      <div className="care-metrics care-original-metrics">
+        <div><span>🌿</span><strong>{collection.loading?'—':plants.length}</strong><span>My plants</span></div>
+        <div><span>💧</span><strong>{care.loading?'—':tasks.length}</strong><span>Due care tasks</span></div>
+        <div><span>✅</span><strong>{collection.loading?'—':scheduled}</strong><span>Plants with schedules</span></div>
       </div>
       <section className="care-panel" aria-label="Care tasks">
         <div className="care-section-heading"><div><h2>Care tasks</h2><p>Due actions from your individual care schedules.</p></div><Link to="/myplants">Manage schedules</Link></div>
