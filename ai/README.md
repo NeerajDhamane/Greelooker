@@ -366,11 +366,11 @@ independent, correctly labelled real photographs before promotion.
 
 ### Cumulative local photo-identification batches
 
-The latest accepted batch supports 52 species. The cumulative held-out set
-contains 2,167 photos (1,160 known and 1,007 out of scope). Accepted known accuracy
-is 97.17%, known coverage is 79.31%, and out-of-scope rejection is 94.64%.
-The catalog coverage report records 42 exact scientific names, 207 additional
-parent-species-only records and 751 unsupported records. The independent
+The latest accepted batch supports 57 species. The cumulative held-out set
+contains 2,437 photos (1,250 known and 1,187 out of scope). Accepted known accuracy
+is 96.90%, known coverage is 77.44%, and out-of-scope rejection is 94.27%.
+The catalog coverage report records 46 exact scientific names, 208 additional
+parent-species-only records and 746 unsupported records. The independent
 111-photo audit still fails the absolute apple domain check.
 
 The existing DINOv2 encoder is reused for each new classifier head. Each head
@@ -395,4 +395,4 @@ exports. Species-level evidence must never be used to claim a cultivar identity.
 
 When broader holdouts reveal look-alike errors, run `calibrate_catalog_guard.py --candidate ai/runs/catalog-next --cache ai/runs/catalog-vision-dino --out ai/runs/catalog-next-guarded`. The guard can only abstain when the latest classifier strongly disagrees. Publish the guarded directory only after replaying both held-out and independent photo checks. On the 2,167-photo set, the new guard increased accepted known accuracy from 94.61% to 97.17% and unknown rejection from 89.97% to 94.64%, with known coverage changing from 81.55% to 79.31%.
 
-The cumulative held-out results expose remaining class-level weaknesses, including Cercis canadensis (54.55% precision) and Rubus idaeus (56.52% precision). The aggregate metrics must not be interpreted as per-species accuracy guarantees. Further batches need additional look-alike negatives and validation before catalog-wide recognition can be claimed.
+The cumulative held-out results expose remaining class-level weaknesses, including Acer palmatum (44.44% precision) and Rubus idaeus (59.09% precision). The aggregate metrics must not be interpreted as per-species accuracy guarantees. Further batches need additional look-alike negatives and validation before catalog-wide recognition can be claimed.

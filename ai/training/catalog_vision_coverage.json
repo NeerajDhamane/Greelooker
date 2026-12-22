@@ -1,15 +1,20 @@
 {
   "catalog_records": 1000,
   "status_counts": {
-    "unsupported": 751,
-    "exact": 42,
-    "species_only": 207
+    "unsupported": 746,
+    "exact": 46,
+    "species_only": 208
   },
   "supported_species": [
     "Acer palmatum",
+    "Agastache foeniculum",
+    "Ageratum houstonianum",
+    "Agrostemma githago",
     "Allium ampeloprasum",
     "Allium schoenoprasum",
+    "Ammi majus",
     "Angelica archangelica",
+    "Annona squamosa",
     "Carthamus tinctorius",
     "Celosia argentea",
     "Cercis canadensis",
@@ -495,7 +500,14 @@
       "source_url": "https://plants.windrivergreens.com/succulent/agave-century-plant",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "validation": 18,
+          "test": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Aloe Vera",
@@ -799,7 +811,10 @@
       "source_url": "https://plants.windrivergreens.com/succulent/tiger-tooth-aloe",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {},
+        "qualified": false
+      }
     },
     {
       "name": "Torch Plant",
@@ -807,7 +822,14 @@
       "source_url": "https://plants.windrivergreens.com/succulent/torch-plant",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "validation": 18,
+          "test": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Alphonso Mango",
@@ -955,8 +977,8 @@
       "name": "Sugar Apple Gefner",
       "scientific_name": "Annona squamosa 'Gefner'",
       "source_url": "https://plants.windrivergreens.com/tropical/sugar-apple-gefner",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Annona squamosa",
       "acquisition": null
     },
     {
@@ -1715,7 +1737,14 @@
       "source_url": "https://plants.windrivergreens.com/flower/emerald-tassels",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 28,
+          "test": 7,
+          "validation": 6
+        },
+        "qualified": false
+      }
     },
     {
       "name": "Fama Deep Blue",
@@ -1747,7 +1776,14 @@
       "source_url": "https://plants.windrivergreens.com/flower/flowerburst-trade-red-shades",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "validation": 18,
+          "train": 48,
+          "test": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Forever Happy",
@@ -1787,7 +1823,10 @@
       "source_url": "https://plants.windrivergreens.com/flower/green-mist",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {},
+        "qualified": false
+      }
     },
     {
       "name": "Guardian Blue",
@@ -1826,7 +1865,14 @@
       "source_url": "https://plants.windrivergreens.com/flower/hot-biscuits",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "test": 18,
+          "validation": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Kiwi Blue",
@@ -1896,9 +1942,16 @@
       "name": "Ocean Pearls",
       "scientific_name": "Agrostemma githago",
       "source_url": "https://plants.windrivergreens.com/flower/ocean-pearls",
-      "status": "unsupported",
-      "recognized_species": null,
-      "acquisition": null
+      "status": "exact",
+      "recognized_species": "Agrostemma githago",
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "test": 18,
+          "validation": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Pampas Plume",
@@ -2078,9 +2131,16 @@
       "name": "Tall Blue Planet",
       "scientific_name": "Ageratum houstonianum",
       "source_url": "https://plants.windrivergreens.com/flower/tall-blue-planet",
-      "status": "unsupported",
-      "recognized_species": null,
-      "acquisition": null
+      "status": "exact",
+      "recognized_species": "Ageratum houstonianum",
+      "acquisition": {
+        "downloaded": {
+          "validation": 18,
+          "train": 48,
+          "test": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Tetra White",
@@ -2125,9 +2185,16 @@
       "name": "White Dill",
       "scientific_name": "Ammi majus",
       "source_url": "https://plants.windrivergreens.com/flower/white-dill",
-      "status": "unsupported",
-      "recognized_species": null,
-      "acquisition": null
+      "status": "exact",
+      "recognized_species": "Ammi majus",
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "validation": 18,
+          "test": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "White Glitter",
@@ -2143,7 +2210,14 @@
       "source_url": "https://plants.windrivergreens.com/flower/winged-everlasting",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 16,
+          "validation": 1,
+          "test": 1
+        },
+        "qualified": false
+      }
     },
     {
       "name": "Zanzibar",
@@ -2180,9 +2254,16 @@
       "name": "Anise Hyssop",
       "scientific_name": "Agastache foeniculum",
       "source_url": "https://plants.windrivergreens.com/herb/anise-hyssop",
-      "status": "unsupported",
-      "recognized_species": null,
-      "acquisition": null
+      "status": "exact",
+      "recognized_species": "Agastache foeniculum",
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "validation": 18,
+          "test": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Bouquet Dill",
@@ -2401,7 +2482,10 @@
       "source_url": "https://plants.windrivergreens.com/herb/lemon-verbena",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {},
+        "qualified": false
+      }
     },
     {
       "name": "Lime Basil",
@@ -2497,7 +2581,10 @@
       "source_url": "https://plants.windrivergreens.com/herb/russian-tarragon",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {},
+        "qualified": false
+      }
     },
     {
       "name": "Silver Thyme",
@@ -2834,7 +2921,14 @@
       "source_url": "https://plants.windrivergreens.com/herb/vertissimo",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "validation": 18,
+          "test": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Wild Marjoram",
@@ -3233,7 +3327,14 @@
       "source_url": "https://plants.windrivergreens.com/ground-cover/ajuga",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "validation": 18,
+          "train": 48,
+          "test": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Alfalfa Microgreens",
@@ -3249,7 +3350,14 @@
       "source_url": "https://plants.windrivergreens.com/microgreen/amaranth-microgreens",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 6,
+          "test": 5,
+          "validation": 1
+        },
+        "qualified": false
+      }
     },
     {
       "name": "Anaheim 'New Mexico Big Jim'",
@@ -4748,7 +4856,14 @@
       "source_url": "https://plants.windrivergreens.com/allium/garlic-chives",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "validation": 18,
+          "test": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Gem Squash",
@@ -7560,7 +7675,13 @@
       "source_url": "https://plants.windrivergreens.com/allium/bandit",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 2,
+          "test": 2
+        },
+        "qualified": false
+      }
     },
     {
       "name": "Bartlett Pear",
@@ -7941,7 +8062,14 @@
       "source_url": "https://plants.windrivergreens.com/squash/carmine-splendor",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 35,
+          "validation": 14,
+          "test": 12
+        },
+        "qualified": false
+      }
     },
     {
       "name": "Carnival Acorn Squash",
