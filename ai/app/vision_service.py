@@ -169,7 +169,7 @@ class VisionModel:
             for guard in report.get('guards',[]):
                 source=next((batch for batch in report.get('batches',[]) if batch['output']==guard['output']),None)
                 if (source is None or guard['output'] in seen_guards or not guard['rules'] or not set(guard['rules'])<=supported or
-                        any(not .25<=rule['threshold']<=1 or not 0<=rule['margin']<=1 for rule in guard['rules'].values()) or
+                        any(rule.get('mode','disagreement') not in ('disagreement','confirmation') or not .25<=rule['threshold']<=1 or not 0<=rule['margin']<=1 for rule in guard['rules'].values()) or
                         not .94<=guard['metrics']['accepted_accuracy']<=1 or not .90<=guard['metrics']['unknown_rejection']<=1):
                     raise ValueError('Catalog disagreement guard failed quality checks')
                 seen_guards.add(guard['output'])
@@ -252,9 +252,12 @@ class VisionModel:
                 rule=batch['thresholds'].get(candidate)
                 if rule and best>=rule['threshold'] and gap>=rule['margin']:
                     label=candidate; confidence=best; accepted=True
-            if accepted and label in guard and candidate!=label:
+            if accepted and label in guard:
                 rule=guard[label]
-                if best>=rule['threshold'] and gap>=rule['margin']:
+                confident=best>=rule['threshold'] and gap>=rule['margin']
+                if rule.get('mode','disagreement')=='confirmation':
+                    accepted=candidate==label and confident
+                elif candidate!=label and confident:
                     accepted=False
         if not accepted:return None
         name=self.report['names'][self.report['labels'].index(label)] if label in self.report['labels'] else label

@@ -19,8 +19,11 @@ def apply_guard(guesses, labels, top, confidence, margin, rules):
     result = guesses.copy()
     for label, rule in rules.items():
         index = labels.index(label)
-        rejected = ((guesses == index) & (top != index) & (confidence >= rule['threshold'])
-                    & (margin >= rule['margin']))
+        confident = (confidence >= rule['threshold']) & (margin >= rule['margin'])
+        if rule.get('mode','disagreement') == 'confirmation':
+            rejected = (guesses == index) & ~((top == index) & confident)
+        else:
+            rejected = (guesses == index) & (top != index) & confident
         result[rejected] = -1
     return result
 
@@ -33,16 +36,17 @@ def calibrate(targets, guesses, labels, evidence, supported):
         if baseline['count'] < 15 or baseline['precision'] >= .95:
             continue
         best = None
-        for confidence in (.30, .40, .50, .60, .70, .80, .90, .95):
-            for gap in (.10, .20, .30):
-                rule = {'threshold': confidence, 'margin': gap}
-                result = species_metrics(targets, apply_guard(guesses, labels, *evidence, {label: rule}), index)
-                if (result['recall'] < min(baseline['recall'], max(.50, baseline['recall']-.10))
-                        or result['precision'] < baseline['precision']+.03):
-                    continue
-                score = (result['precision'], result['recall'], confidence, gap)
-                if best is None or score > best[0]:
-                    best = score, rule
+        for mode in ('disagreement','confirmation'):
+            for confidence in (.30, .40, .50, .60, .70, .80, .90, .95):
+                for gap in (.10, .20, .30):
+                    rule = {'mode': mode, 'threshold': confidence, 'margin': gap}
+                    result = species_metrics(targets, apply_guard(guesses, labels, *evidence, {label: rule}), index)
+                    if (result['recall'] < min(baseline['recall'], max(.50, baseline['recall']-.10))
+                            or result['precision'] < baseline['precision']+.03):
+                        continue
+                    score = (result['precision'], result['recall'], mode=='disagreement', confidence, gap)
+                    if best is None or score > best[0]:
+                        best = score, rule
         if best:
             rules[label] = best[1]
     return rules

@@ -41,7 +41,7 @@ def write_json(path, data):
 def exact_species(name):
     parts = name.split()
     return (len(parts)==2 and all(part.isalpha() for part in parts)
-            and parts[1].casefold() not in {'x','sp','spp','var','subsp','subgenus','sect','section','cf','aff','species'})
+            and parts[1].casefold() not in {'x','sp','spp','var','subsp','subgenus','sect','section','cf','aff','species','hybrid','cultivar','group','complex','aggregate'})
 
 
 def source_index():
@@ -78,44 +78,49 @@ def observer_split(observer):
     return 'train' if bucket<6 else 'validation' if bucket<8 else 'test'
 
 
-def inat_rows(species, used):
-    # One small, targeted request per species; the caller spaces metadata
-    # requests by at least one second, as requested by iNaturalist.
-    response = requests.get('https://api.inaturalist.org/v1/observations',params={
-        'taxon_name':species,'quality_grade':'research','photo_license':'cc-by,cc-by-sa,cc0',
-        'photos':'true','per_page':200,'order_by':'id','order':'desc'},headers=HEADERS,timeout=30)
-    if response.status_code == 429:
-        raise RuntimeError('iNaturalist throttled metadata access; stop and resume later')
-    response.raise_for_status()
+def inat_rows(species, used, max_pages=1):
+    # Requests are small, exact-taxon, research-grade and rate limited.
     selected=[]
     counts=collections.Counter()
-    for row in response.json()['results']:
-        taxon=row.get('taxon') or {}
-        if taxon.get('name')!=species or taxon.get('rank')!='species' or row.get('quality_grade')!='research':
-            continue
-        observation='inat/'+str(row['id'])
-        observer=(row.get('user') or {}).get('id')
-        if observation in used or not observer:
-            continue
-        split=observer_split(observer)
-        if counts[split]>=SPLITS[split]+5:
-            continue
-        for photo in row.get('photos',[]):
-            url=photo.get('url') or ''
-            parsed=urlparse(url)
-            license_code=photo.get('license_code')
-            author=photo.get('attribution')
-            if (parsed.scheme!='https' or parsed.hostname!='inaturalist-open-data.s3.amazonaws.com' or
-                    license_code not in LICENSES or not author or not photo.get('id') or '/square.' not in url):
+    for page in range(1,max_pages+1):
+        response=requests.get('https://api.inaturalist.org/v1/observations',params={
+            'taxon_name':species,'quality_grade':'research','photo_license':'cc-by,cc-by-sa,cc0',
+            'photos':'true','per_page':200,'page':page,'order_by':'id','order':'desc'},headers=HEADERS,timeout=30)
+        if response.status_code==429:
+            raise RuntimeError('iNaturalist throttled metadata access; stop and resume later')
+        response.raise_for_status()
+        results=response.json()['results']
+        for row in results:
+            taxon=row.get('taxon') or {}
+            if taxon.get('name')!=species or taxon.get('rank')!='species' or row.get('quality_grade')!='research':
                 continue
-            url=url.replace('/square.','/small.')
-            used.add(observation); counts[split]+=1
-            selected.append({'source_label':species,'label':species,'fixed_split':split,
-                'capture_group':observation,'observation_id':'inat-'+str(row['id']),
-                'observer_group':digest(str(observer).encode()),'author':author,'license':LICENSES[license_code],
-                'url':url,'observation_url':'https://www.inaturalist.org/observations/'+str(row['id']),
-                'image_hash':'inat-'+str(photo['id']),'file':'images/inat-'+str(photo['id'])+'.jpg','dataset':'iNaturalist'})
+            observation='inat/'+str(row['id'])
+            observer=(row.get('user') or {}).get('id')
+            if observation in used or not observer:
+                continue
+            split=observer_split(observer)
+            if counts[split]>=SPLITS[split]+5:
+                continue
+            for photo in row.get('photos',[]):
+                url=photo.get('url') or ''
+                parsed=urlparse(url)
+                license_code=photo.get('license_code')
+                author=photo.get('attribution')
+                if (parsed.scheme!='https' or parsed.hostname!='inaturalist-open-data.s3.amazonaws.com' or
+                        license_code not in LICENSES or not author or not photo.get('id') or '/square.' not in url):
+                    continue
+                url=url.replace('/square.','/small.')
+                used.add(observation); counts[split]+=1
+                selected.append({'source_label':species,'label':species,'fixed_split':split,
+                    'capture_group':observation,'observation_id':'inat-'+str(row['id']),
+                    'observer_group':digest(str(observer).encode()),'author':author,'license':LICENSES[license_code],
+                    'url':url,'observation_url':'https://www.inaturalist.org/observations/'+str(row['id']),
+                    'image_hash':'inat-'+str(photo['id']),'file':'images/inat-'+str(photo['id'])+'.jpg','dataset':'iNaturalist'})
+                break
+        if len(results)<200 or all(counts[split]>=SPLITS[split] for split in SPLITS):
             break
+        if page<max_pages:
+            time.sleep(1.1)
     return selected
 
 
@@ -152,9 +157,13 @@ def main():
     parser.add_argument('--skip-attempted',action='store_true',help='Avoid repeating species in the prior acquisition audit')
     parser.add_argument('--retry-insufficient',action='store_true',help='Retry only previously attempted species with insufficient licensed evidence')
     parser.add_argument('--exclude-manifest',type=Path,action='append',default=[],help='Exclude observations reserved for independent audits')
+    parser.add_argument('--supplement-species',action='append',default=[],help='Collect additional independent photos for an existing model species; repeat for each species')
+    parser.add_argument('--inat-pages',type=int,default=1,help='Maximum metadata pages per taxon, at one request per second')
     parser.add_argument('--limit',type=int,default=40,help='Maximum newly attempted species per run')
     parser.add_argument('--offset',type=int,default=0,help='Start at this position in the deterministic target list')
     args=parser.parse_args()
+    if not 1<=args.inat_pages<=3:
+        parser.error('Choose one to three iNaturalist metadata pages per taxon')
     if not 1<=args.limit<=50:
         raise ValueError('Choose 1–50 species per acquisition batch; use a licensed bulk export for larger data collection')
     (DATA/'images').mkdir(parents=True,exist_ok=True)
@@ -185,11 +194,16 @@ def main():
         eligible[name]['category']!='houseplant',-parent_counts[name],name))
     names=[name for name in prioritized if name not in existing and name not in reserved_unknown and name not in attempted and
            (args.all_exact or args.include_parent_species or eligible[name]['category']=='houseplant' or all(len(groups[name][split])>=SPLITS[split] for split in SPLITS))][args.offset:args.offset+args.limit]
+    if args.supplement_species:
+        names=list(dict.fromkeys(args.supplement_species))
+        if len(names)>args.limit or not set(names)<=existing-{'__unknown__'} or any(not exact_species(name) for name in names):
+            parser.error('Supplement species must be existing exact species, within the batch limit')
     used={row['capture_group'] for row in base['records']}
     for path in args.exclude_manifest:
         used.update(row['capture_group'] for row in read_json(path)['records'])
-    records=list(base['records']); known=list(base['labels'][:-1]); common=list(base['names'][:-1]); audit=dict(base.get('catalog_acquisition',{}))
+    records=list(base['records']); known=list(base['labels'][:-1]); common=list(base['names'][:-1]); audit=dict(base.get('catalog_acquisition',{})); supplement_audit=dict(base.get('supplement_acquisition',{}))
     next_row=max(299999, max(row['row'] for row in records))+1
+    qualified_count=0
     checkpoint=args.out.with_suffix('.acquisition.json')
     previous=read_json(checkpoint) if checkpoint.exists() else {}
     # Fetch provider metadata sequentially but overlap permitted, bounded media
@@ -197,7 +211,7 @@ def main():
     with ThreadPoolExecutor(max_workers=16) as executor:
         pending={}
         def finish(name):
-            nonlocal next_row
+            nonlocal next_row,qualified_count
             downloaded=[row for future in pending.pop(name) if (row:=future.result())]
             unique={}; counts=collections.Counter()
             for row in downloaded:
@@ -205,15 +219,21 @@ def main():
                     continue
                 unique[row['sha256']]=row; counts[row['fixed_split']]+=1
             qualified=counts['train']>=35 and counts['validation']>=15 and counts['test']>=15
-            audit[name]={'downloaded':dict(counts),'qualified':qualified}
+            result={'downloaded':dict(counts),'qualified':qualified}
+            if args.supplement_species:
+                supplement_audit.setdefault(name,[]).append(result)
+            else:
+                audit[name]=result
             if qualified:
+                qualified_count+=1
                 for row in unique.values():
                     records.append({**row,'row':next_row})
                     next_row+=1
-                known.append(name); common.append(name)
+                if name not in known:
+                    known.append(name); common.append(name)
             print(name,dict(counts),'qualified' if qualified else 'insufficient',flush=True)
             write_json(args.out,{**base,'labels':known+['__unknown__'],'names':common+['Unknown'],'records':records,
-                'catalog_acquisition':audit,'catalog_sha256':digest(json.dumps(catalog,sort_keys=True,separators=(',',':')).encode())})
+                'catalog_acquisition':audit,'supplement_acquisition':supplement_audit,'catalog_sha256':digest(json.dumps(catalog,sort_keys=True,separators=(',',':')).encode())})
         for name in names:
             if name in previous:
                 chosen=previous[name]
@@ -223,7 +243,7 @@ def main():
                 counts=collections.Counter(row['fixed_split'] for row in chosen)
                 if any(counts[s]<SPLITS[s] for s in SPLITS):
                     try:
-                        chosen+=inat_rows(name,used)
+                        chosen+=inat_rows(name,used,args.inat_pages)
                         time.sleep(1.1)
                     except requests.RequestException as error:
                         print(name,'metadata unavailable',type(error).__name__,flush=True)
@@ -236,7 +256,7 @@ def main():
                     finish(ready)
         for name in list(pending):
             finish(name)
-    print('Qualified new species:',len(known)-len(base['labels'])+1,flush=True)
+    print('Qualified supplemental species:' if args.supplement_species else 'Qualified new species:',qualified_count,flush=True)
 
 
 if __name__=='__main__':

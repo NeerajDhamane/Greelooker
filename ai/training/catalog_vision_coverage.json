@@ -1,9 +1,9 @@
 {
   "catalog_records": 1000,
   "status_counts": {
-    "unsupported": 746,
-    "exact": 46,
-    "species_only": 208
+    "unsupported": 729,
+    "exact": 58,
+    "species_only": 213
   },
   "supported_species": [
     "Acer palmatum",
@@ -15,11 +15,28 @@
     "Ammi majus",
     "Angelica archangelica",
     "Annona squamosa",
+    "Artocarpus altilis",
+    "Asclepias curassavica",
+    "Athyrium niponicum",
+    "Berberis thunbergii",
+    "Borago officinalis",
+    "Brassica napus",
+    "Briza maxima",
+    "Carica papaya",
     "Carthamus tinctorius",
     "Celosia argentea",
+    "Cenchrus longisetus",
+    "Centaurea cyanus",
     "Cercis canadensis",
+    "Cerinthe major",
+    "Chamaecrista fasciculata",
+    "Chionanthus virginicus",
     "Chlorophytum comosum",
     "Citrus sinensis",
+    "Clarkia amoena",
+    "Clarkia unguiculata",
+    "Claytonia perfoliata",
+    "Cocos nucifera",
     "Cosmos bipinnatus",
     "Crassula ovata",
     "Cucumis melo",
@@ -720,7 +737,13 @@
       "source_url": "https://plants.windrivergreens.com/succulent/ponytail-palm",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 10,
+          "validation": 6
+        },
+        "qualified": false
+      }
     },
     {
       "name": "Rosette Succulent",
@@ -795,7 +818,13 @@
       "source_url": "https://plants.windrivergreens.com/succulent/string-of-hearts",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 1,
+          "test": 1
+        },
+        "qualified": false
+      }
     },
     {
       "name": "String of Pearls",
@@ -861,7 +890,14 @@
       "source_url": "https://plants.windrivergreens.com/tropical/bougainvillea-spectabilis",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "test": 7,
+          "train": 9,
+          "validation": 5
+        },
+        "qualified": false
+      }
     },
     {
       "name": "Caribbean Red Habanero",
@@ -883,8 +919,8 @@
       "name": "Dwarf Coconut Palm",
       "scientific_name": "Cocos nucifera var. nana",
       "source_url": "https://plants.windrivergreens.com/tropical/dwarf-coconut-palm",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Cocos nucifera",
       "acquisition": null
     },
     {
@@ -961,8 +997,8 @@
       "name": "Red Lady Papaya",
       "scientific_name": "Carica papaya 'Red Lady'",
       "source_url": "https://plants.windrivergreens.com/tropical/red-lady-papaya",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Carica papaya",
       "acquisition": null
     },
     {
@@ -993,8 +1029,8 @@
       "name": "Breadfruit Ma'afala",
       "scientific_name": "Artocarpus altilis 'Ma'afala'",
       "source_url": "https://plants.windrivergreens.com/tropical/breadfruit-ma-afala",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Artocarpus altilis",
       "acquisition": null
     },
     {
@@ -1470,7 +1506,13 @@
       "source_url": "https://plants.windrivergreens.com/flower/azumi-xl-red",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "test": 7,
+          "train": 8
+        },
+        "qualified": false
+      }
     },
     {
       "name": "Barlow Mix",
@@ -1478,7 +1520,14 @@
       "source_url": "https://plants.windrivergreens.com/flower/barlow-mix",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "validation": 18,
+          "train": 48,
+          "test": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Belladonna Mix",
@@ -1500,9 +1549,16 @@
       "name": "Black Button",
       "scientific_name": "Centaurea cyanus",
       "source_url": "https://plants.windrivergreens.com/flower/black-button",
-      "status": "unsupported",
-      "recognized_species": null,
-      "acquisition": null
+      "status": "exact",
+      "recognized_species": "Centaurea cyanus",
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "test": 18,
+          "validation": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Black Knight",
@@ -1727,9 +1783,16 @@
       "name": "Elegant Salmon",
       "scientific_name": "Clarkia unguiculata",
       "source_url": "https://plants.windrivergreens.com/flower/elegant-salmon",
-      "status": "unsupported",
-      "recognized_species": null,
-      "acquisition": null
+      "status": "exact",
+      "recognized_species": "Clarkia unguiculata",
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "validation": 18,
+          "test": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Emerald Tassels",
@@ -1760,7 +1823,10 @@
       "source_url": "https://plants.windrivergreens.com/flower/fancy-smokey-eyes",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {},
+        "qualified": false
+      }
     },
     {
       "name": "Firmament",
@@ -1805,9 +1871,16 @@
       "name": "Grace Mix",
       "scientific_name": "Clarkia amoena",
       "source_url": "https://plants.windrivergreens.com/flower/grace-mix",
-      "status": "unsupported",
-      "recognized_species": null,
-      "acquisition": null
+      "status": "exact",
+      "recognized_species": "Clarkia amoena",
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "validation": 18,
+          "test": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Green Gold",
@@ -1815,7 +1888,14 @@
       "source_url": "https://plants.windrivergreens.com/flower/green-gold",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "validation": 18,
+          "test": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Green Mist",
@@ -1878,8 +1958,8 @@
       "name": "Kiwi Blue",
       "scientific_name": "Cerinthe major purpurascens",
       "source_url": "https://plants.windrivergreens.com/flower/kiwi-blue",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Cerinthe major",
       "acquisition": null
     },
     {
@@ -1920,7 +2000,14 @@
       "source_url": "https://plants.windrivergreens.com/flower/mckana-giants-mix",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "validation": 10,
+          "test": 18
+        },
+        "qualified": false
+      }
     },
     {
       "name": "Mexican Sunflower",
@@ -2054,7 +2141,14 @@
       "source_url": "https://plants.windrivergreens.com/flower/red-plume",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "test": 18,
+          "train": 47,
+          "validation": 11
+        },
+        "qualified": false
+      }
     },
     {
       "name": "Ritro",
@@ -2294,7 +2388,14 @@
       "source_url": "https://plants.windrivergreens.com/herb/cilantro",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "validation": 18,
+          "test": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Cinnamon Basil",
@@ -2525,7 +2626,14 @@
       "source_url": "https://plants.windrivergreens.com/herb/peppermint",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "test": 14,
+          "validation": 13,
+          "train": 48
+        },
+        "qualified": false
+      }
     },
     {
       "name": "Pesto Perpetuo Basil",
@@ -2693,15 +2801,29 @@
       "source_url": "https://plants.windrivergreens.com/herb/arterner",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "test": 18,
+          "validation": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Borage",
       "scientific_name": "Borago officinalis",
       "source_url": "https://plants.windrivergreens.com/herb/borage",
-      "status": "unsupported",
-      "recognized_species": null,
-      "acquisition": null
+      "status": "exact",
+      "recognized_species": "Borago officinalis",
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "test": 18,
+          "validation": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Brilliant",
@@ -2889,7 +3011,14 @@
       "source_url": "https://plants.windrivergreens.com/herb/roman-chamomile",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "test": 18,
+          "train": 48,
+          "validation": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Rue",
@@ -2913,7 +3042,14 @@
       "source_url": "https://plants.windrivergreens.com/herb/sweet-annie",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "test": 18,
+          "train": 48,
+          "validation": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Vertissimo",
@@ -3405,7 +3541,14 @@
       "source_url": "https://plants.windrivergreens.com/berry/aronia-berry-chokeberry",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "test": 18,
+          "validation": 18,
+          "train": 48
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Arugula",
@@ -3467,8 +3610,8 @@
       "name": "Barberry Red Rocket",
       "scientific_name": "Berberis thunbergii 'Red Rocket'",
       "source_url": "https://plants.windrivergreens.com/shrub/barberry-red-rocket",
-      "status": "unsupported",
-      "recognized_species": null,
+      "status": "species_only",
+      "recognized_species": "Berberis thunbergii",
       "acquisition": null
     },
     {
@@ -3921,7 +4064,14 @@
       "source_url": "https://plants.windrivergreens.com/native-wildflower/butterfly-weed",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "test": 18,
+          "validation": 18,
+          "train": 48
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Butterhead Boston",
@@ -3992,7 +4142,14 @@
       "source_url": "https://plants.windrivergreens.com/shrub/camellia-japonica",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "test": 18,
+          "train": 48,
+          "validation": 14
+        },
+        "qualified": false
+      }
     },
     {
       "name": "Campari",
@@ -4822,9 +4979,16 @@
       "name": "Fringe Tree",
       "scientific_name": "Chionanthus virginicus",
       "source_url": "https://plants.windrivergreens.com/ornamental-tree/fringe-tree",
-      "status": "unsupported",
-      "recognized_species": null,
-      "acquisition": null
+      "status": "exact",
+      "recognized_species": "Chionanthus virginicus",
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "validation": 18,
+          "test": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Fuji Apple",
@@ -5434,9 +5598,16 @@
       "name": "Japanese Painted Fern",
       "scientific_name": "Athyrium niponicum",
       "source_url": "https://plants.windrivergreens.com/ground-cover/japanese-painted-fern",
-      "status": "unsupported",
-      "recognized_species": null,
-      "acquisition": null
+      "status": "exact",
+      "recognized_species": "Athyrium niponicum",
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "validation": 18,
+          "test": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Japanese Pieris",
@@ -5498,9 +5669,16 @@
       "name": "Kale Microgreens",
       "scientific_name": "Brassica napus",
       "source_url": "https://plants.windrivergreens.com/microgreen/kale-microgreens",
-      "status": "unsupported",
-      "recognized_species": null,
-      "acquisition": null
+      "status": "exact",
+      "recognized_species": "Brassica napus",
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "test": 18,
+          "validation": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Kale 'Winterbor F1'",
@@ -5572,7 +5750,14 @@
       "source_url": "https://plants.windrivergreens.com/ornamental-tree/kousa-dogwood",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "validation": 18,
+          "test": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Lacinato Kale",
@@ -5596,7 +5781,14 @@
       "source_url": "https://plants.windrivergreens.com/native-wildflower/lanceleaf-coreopsis",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "validation": 18,
+          "test": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Lavender Twist Weeping Redbud",
@@ -5914,7 +6106,14 @@
       "source_url": "https://plants.windrivergreens.com/grass/northern-sea-oats",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "test": 18,
+          "train": 48,
+          "validation": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Northland Blueberry",
@@ -6008,9 +6207,16 @@
       "name": "Partridge Pea",
       "scientific_name": "Chamaecrista fasciculata",
       "source_url": "https://plants.windrivergreens.com/native-wildflower/partridge-pea",
-      "status": "unsupported",
-      "recognized_species": null,
-      "acquisition": null
+      "status": "exact",
+      "recognized_species": "Chamaecrista fasciculata",
+      "acquisition": {
+        "downloaded": {
+          "validation": 18,
+          "train": 48,
+          "test": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Patio Princess",
@@ -7215,7 +7421,14 @@
       "source_url": "https://plants.windrivergreens.com/native-wildflower/wild-columbine",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 36,
+          "test": 16,
+          "validation": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Wild Ginger",
@@ -7223,7 +7436,14 @@
       "source_url": "https://plants.windrivergreens.com/native-wildflower/wild-ginger",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "validation": 18,
+          "train": 48,
+          "test": 12
+        },
+        "qualified": false
+      }
     },
     {
       "name": "Wild Strawberry",
@@ -7453,7 +7673,10 @@
       "source_url": "https://plants.windrivergreens.com/lettuce/amara",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {},
+        "qualified": false
+      }
     },
     {
       "name": "Amaranth, Glitter Mix",
@@ -7516,7 +7739,14 @@
       "source_url": "https://plants.windrivergreens.com/shade-tree/american-hornbeam",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "validation": 18,
+          "train": 48,
+          "test": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "American Linden",
@@ -7570,9 +7800,16 @@
       "name": "Apollo Orange",
       "scientific_name": "Asclepias curassavica",
       "source_url": "https://plants.windrivergreens.com/native-wildflower/apollo-orange",
-      "status": "unsupported",
-      "recognized_species": null,
-      "acquisition": null
+      "status": "exact",
+      "recognized_species": "Asclepias curassavica",
+      "acquisition": {
+        "downloaded": {
+          "validation": 16,
+          "train": 48,
+          "test": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Ashley Cucumber",
@@ -7713,7 +7950,14 @@
       "source_url": "https://plants.windrivergreens.com/lettuce/bel-fiore",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "validation": 18,
+          "train": 48,
+          "test": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Bellezia",
@@ -8101,7 +8345,14 @@
       "source_url": "https://plants.windrivergreens.com/grass/carpetgrass",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "validation": 18,
+          "test": 16
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Casaba Golden Beauty",
@@ -8117,7 +8368,14 @@
       "source_url": "https://plants.windrivergreens.com/shade-tree/catalpa",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "test": 18,
+          "validation": 18,
+          "train": 48
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Centipede Grass",
@@ -8181,7 +8439,14 @@
       "source_url": "https://plants.windrivergreens.com/nut-tree/chestnut-chinese",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "validation": 18,
+          "train": 48,
+          "test": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Chestnut (Colossal)",
@@ -8213,7 +8478,14 @@
       "source_url": "https://plants.windrivergreens.com/root-vegetable/chiko",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 31,
+          "test": 3,
+          "validation": 6
+        },
+        "qualified": false
+      }
     },
     {
       "name": "Chinese Elm",
@@ -8251,9 +8523,16 @@
       "name": "Claytonia",
       "scientific_name": "Claytonia perfoliata",
       "source_url": "https://plants.windrivergreens.com/lettuce/claytonia",
-      "status": "unsupported",
-      "recognized_species": null,
-      "acquisition": null
+      "status": "exact",
+      "recognized_species": "Claytonia perfoliata",
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "test": 18,
+          "validation": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Cleveland Select Pear",
@@ -8269,7 +8548,14 @@
       "source_url": "https://plants.windrivergreens.com/lettuce/clodia",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "validation": 6,
+          "train": 7,
+          "test": 2
+        },
+        "qualified": false
+      }
     },
     {
       "name": "Collective Farm Woman Melon",
@@ -8285,7 +8571,14 @@
       "source_url": "https://plants.windrivergreens.com/native-wildflower/common-milkweed",
       "status": "unsupported",
       "recognized_species": null,
-      "acquisition": null
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "test": 18,
+          "validation": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Connecticut Field Pumpkin",
@@ -8521,9 +8814,16 @@
       "name": "Feathertop",
       "scientific_name": "Cenchrus longisetus",
       "source_url": "https://plants.windrivergreens.com/grass/feathertop",
-      "status": "unsupported",
-      "recognized_species": null,
-      "acquisition": null
+      "status": "exact",
+      "recognized_species": "Cenchrus longisetus",
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "validation": 18,
+          "test": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Fine Fescue",
@@ -8796,9 +9096,16 @@
       "name": "Greater Quaking Grass",
       "scientific_name": "Briza maxima",
       "source_url": "https://plants.windrivergreens.com/grass/greater-quaking-grass",
-      "status": "unsupported",
-      "recognized_species": null,
-      "acquisition": null
+      "status": "exact",
+      "recognized_species": "Briza maxima",
+      "acquisition": {
+        "downloaded": {
+          "train": 48,
+          "validation": 18,
+          "test": 18
+        },
+        "qualified": true
+      }
     },
     {
       "name": "Green Ash",

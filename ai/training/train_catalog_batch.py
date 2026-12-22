@@ -68,8 +68,11 @@ def incumbent_guesses(model, rows, labels, features, graph, cache):
             for label, rule in guards[output].items():
                 current_index = labels.index(label)
                 batch_index = batch['labels'].index(label)
-                rejected = ((guesses == current_index) & (top != batch_index)
-                            & (confidence >= rule['threshold']) & (margin >= rule['margin']))
+                confident = (confidence >= rule['threshold']) & (margin >= rule['margin'])
+                if rule.get('mode','disagreement') == 'confirmation':
+                    rejected = (guesses == current_index) & ~((top == batch_index) & confident)
+                else:
+                    rejected = (guesses == current_index) & (top != batch_index) & confident
                 guesses[rejected] = -1
 
     # Keep the fast evaluator aligned with the actual serving policy. The full
