@@ -30,21 +30,31 @@ def apply_guard(guesses, labels, top, confidence, margin, rules):
 
 def calibrate(targets, guesses, labels, evidence, supported):
     rules = {}
+    unknown = ~np.isin(targets, [labels.index(label) for label in supported])
     for label in sorted(supported):
         index = labels.index(label)
         baseline = species_metrics(targets, guesses, index)
-        if baseline['count'] < 15 or baseline['precision'] >= .95:
+        if baseline['count'] < 15 or baseline['accepted']==baseline['correct']:
             continue
+        unknown_before=np.count_nonzero((guesses==index)&unknown)
         best = None
         for mode in ('disagreement','confirmation'):
             for confidence in (.30, .40, .50, .60, .70, .80, .90, .95):
                 for gap in (.10, .20, .30):
                     rule = {'mode': mode, 'threshold': confidence, 'margin': gap}
-                    result = species_metrics(targets, apply_guard(guesses, labels, *evidence, {label: rule}), index)
-                    if (result['recall'] < min(baseline['recall'], max(.50, baseline['recall']-.10))
+                    guarded=apply_guard(guesses,labels,*evidence,{label:rule})
+                    result=species_metrics(targets,guarded,index)
+                    unknown_removed=unknown_before-np.count_nonzero((guarded==index)&unknown)
+                    if baseline['precision']>=.95:
+                        # A high-precision label may still leak unknown plants.
+                        # Adopt a rule only when validation proves zero lost
+                        # correct examples and at least one removed false match.
+                        if result['correct']!=baseline['correct'] or result['accepted']>=baseline['accepted']:
+                            continue
+                    elif (result['recall'] < min(baseline['recall'], max(.50, baseline['recall']-.10))
                             or result['precision'] < baseline['precision']+.03):
                         continue
-                    score = (result['precision'], result['recall'], mode=='disagreement', confidence, gap)
+                    score=(result['precision'],unknown_removed,result['recall'],mode=='disagreement',confidence,gap)
                     if best is None or score > best[0]:
                         best = score, rule
         if best:

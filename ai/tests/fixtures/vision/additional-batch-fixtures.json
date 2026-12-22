@@ -95,5 +95,29 @@
     "license": "CC BY-SA",
     "author": "(c) Norio Nomura, some rights reserved (CC BY-SA)",
     "source_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/769619981/small.jpg"
+  },
+  {
+    "file": "batch-lonicera-sempervirens.jpg",
+    "scientificName": "Lonicera sempervirens",
+    "source_row": 612689,
+    "license": "CC BY",
+    "author": "(c) Ms. Borrelli and her students, some rights reserved (CC BY)",
+    "source_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/676849635/small.jpg"
+  },
+  {
+    "file": "batch-phlox-divaricata.jpg",
+    "scientificName": "Phlox divaricata",
+    "source_row": 614283,
+    "license": "CC BY",
+    "author": "(c) Erica Tava Johnson, some rights reserved (CC BY)",
+    "source_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/666635708/small.jpg"
+  },
+  {
+    "file": "batch-salvia-elegans.jpg",
+    "scientificName": "Salvia elegans",
+    "source_row": 615623,
+    "license": "CC BY",
+    "author": "(c) Zac Peterson, some rights reserved (CC BY)",
+    "source_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/600143219/small.jpg"
   }
 ]

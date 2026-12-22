@@ -14,5 +14,33 @@
   "Craspedia globosa": {
     "source_species": "Pycnosorus globosus",
     "reference": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:199444-1"
+  },
+  "Rosmarinus officinalis": {
+    "source_species": "Salvia rosmarinus",
+    "reference": "https://powo.science.kew.org/taxon/455509-1"
+  },
+  "Plectranthus amboinicus": {
+    "source_species": "Coleus amboinicus",
+    "reference": "https://powo.science.kew.org/taxon/168806-3"
+  },
+  "Senecio rowleyanus": {
+    "source_species": "Curio rowleyanus",
+    "reference": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:895920-1"
+  },
+  "Helichrysum bracteatum": {
+    "source_species": "Xerochrysum bracteatum",
+    "reference": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:212499-1"
+  },
+  "Senecio cineraria": {
+    "source_species": "Jacobaea maritima",
+    "reference": "https://powo.science.kew.org/taxon/303466-2"
+  },
+  "Pennisetum setaceum": {
+    "source_species": "Cenchrus setaceus",
+    "reference": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:415237-1"
+  },
+  "Haworthia fasciata": {
+    "source_species": "Haworthiopsis fasciata",
+    "reference": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:536053-1"
   }
 }

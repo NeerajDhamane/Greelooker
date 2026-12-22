@@ -78,8 +78,10 @@ def observer_split(observer):
     return 'train' if bucket<6 else 'validation' if bucket<8 else 'test'
 
 
-def inat_rows(species, used, max_pages=1, label=None):
+def inat_rows(species, used, max_pages=1, label=None, limits=None, exclude_observers=None):
     # Requests are small, exact-taxon, research-grade and rate limited.
+    limits=limits or SPLITS
+    exclude_observers=exclude_observers or set()
     selected=[]
     counts=collections.Counter()
     for page in range(1,max_pages+1):
@@ -96,10 +98,10 @@ def inat_rows(species, used, max_pages=1, label=None):
                 continue
             observation='inat/'+str(row['id'])
             observer=(row.get('user') or {}).get('id')
-            if observation in used or not observer:
+            if observation in used or not observer or digest(str(observer).encode()) in exclude_observers:
                 continue
             split=observer_split(observer)
-            if counts[split]>=SPLITS[split]+5:
+            if counts[split]>=limits[split]+5:
                 continue
             for photo in row.get('photos',[]):
                 url=photo.get('url') or ''
@@ -117,7 +119,7 @@ def inat_rows(species, used, max_pages=1, label=None):
                     'url':url,'observation_url':'https://www.inaturalist.org/observations/'+str(row['id']),
                     'image_hash':'inat-'+str(photo['id']),'file':'images/inat-'+str(photo['id'])+'.jpg','dataset':'iNaturalist'})
                 break
-        if len(results)<200 or all(counts[split]>=SPLITS[split] for split in SPLITS):
+        if len(results)<200 or all(counts[split]>=limits[split] for split in limits):
             break
         if page<max_pages:
             time.sleep(1.1)

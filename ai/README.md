@@ -366,11 +366,11 @@ independent, correctly labelled real photographs before promotion.
 
 ### Cumulative local photo-identification batches
 
-The latest accepted batch supports 94 species. The cumulative held-out set
-contains 4,205 photos (2,198 known and 2,007 out of scope). Accepted known accuracy
-is 97.80%, known coverage is 70.29%, and out-of-scope rejection is 96.81%.
-The catalog coverage report records 73 exact scientific names, 221 additional
-parent-species-only records and 706 unsupported records. The independent
+The latest accepted batch supports 105 species. The cumulative held-out set
+contains 5,204 photos (2,453 known and 2,751 out of scope). Accepted known accuracy
+is 98.12%, known coverage is 67.22%, and out-of-scope rejection is 96.66%.
+The catalog coverage report records 84 exact scientific names, 221 additional
+parent-species-only records and 695 unsupported records. The independent
 111-photo audit still fails the absolute apple domain check.
 
 The existing DINOv2 encoder is reused for each new classifier head. Each head
@@ -395,10 +395,12 @@ exports. Species-level evidence must never be used to claim a cultivar identity.
 
 When broader holdouts reveal look-alike errors, run `calibrate_catalog_guard.py --candidate ai/runs/catalog-next --cache ai/runs/catalog-vision-dino --out ai/runs/catalog-next-guarded`. The guard can only abstain when the latest classifier strongly disagrees. Publish the guarded directory only after replaying both held-out and independent photo checks. On the 2,167-photo set, the new guard increased accepted known accuracy from 94.61% to 97.17% and unknown rejection from 89.97% to 94.64%, with known coverage changing from 81.55% to 79.31%.
 
-The cumulative held-out results expose remaining class-level weaknesses, including Brassica napus (64.71% precision) and Punica granatum (77.78% precision). The aggregate metrics must not be interpreted as per-species accuracy guarantees. Further batches need additional look-alike negatives and validation before catalog-wide recognition can be claimed.
+The cumulative held-out results expose remaining class-level weaknesses, including Cenchrus longisetus (64.29% precision) and Brassica napus (66.67% precision). The aggregate metrics must not be interpreted as per-species accuracy guarantees. Further batches need additional look-alike negatives and validation before catalog-wide recognition can be claimed.
 
 Supplemental collection uses `--supplement-species` to gather fresh independent evidence for an existing species, without introducing duplicate class labels. The learned guard may require positive classifier confirmation for a confusing species. In the 74-species release, supplemental photos and confirmation increased held-out Acer palmatum precision to 95.65% and Rubus idaeus precision to 94.74%.
 
 For existing classifier candidates that failed earlier gates, `--retry-unapproved` permits renewed training after at least 30 new source photos have been acquired. The 94-species release includes a successfully retrained Helianthus annuus classifier. The `--verified-aliases` acquisition option uses only documented species synonyms from the curated Kew reference file, preserving the observed source name and taxonomy reference on each photo. It does not infer cultivar identity.
 
 The 94-species policy intentionally abstains on two previously accepted Japanese maple fixture photos. Both originals remain in the regression suite as uncertainty cases, alongside a correctly identified independent positive. The user approved prioritizing reliable identification over retaining every formerly accepted prediction.
+
+The 105-species candidate improves on the unreleased 101-species experiment using new independent photos and validation-only guard calibration. Its source manifest includes 300 additional field apple photos and close botanical relatives; the apple-specific recovery experiments have not yet passed their precision gates.
