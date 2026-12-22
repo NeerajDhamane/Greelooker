@@ -49,12 +49,16 @@ class VisionTest(unittest.TestCase):
         self.assertGreaterEqual(len(self.model.info()['species']),23)
         manifest += json.loads((FIXTURES/'batch-fixtures.json').read_text(encoding='utf-8'))
         manifest += json.loads((FIXTURES/'additional-batch-fixtures.json').read_text(encoding='utf-8'))
-        self.assertGreaterEqual(len(self.model.info()['species']),74)
+        self.assertGreaterEqual(len(self.model.info()['species']),94)
         for row in manifest:
             result=self.client.post('/predict/identify',content=(FIXTURES/row['file']).read_bytes(),headers=self.headers)
             self.assertEqual(result.status_code,200,result.text)
-            self.assertEqual(result.json()['status'],'identified')
-            self.assertEqual(result.json()['predictions'][0]['scientific_name'],row['scientificName'])
+            expected=row.get('expectedStatus','identified')
+            self.assertEqual(result.json()['status'],expected,row['file'])
+            if expected=='unknown':
+                self.assertEqual(result.json()['predictions'],[])
+            else:
+                self.assertEqual(result.json()['predictions'][0]['scientific_name'],row['scientificName'])
 
     def test_disagreement_guard_rejects_real_lookalike(self):
         fixture=json.loads((FIXTURES/'guard-fixture.json').read_text(encoding='utf-8'))

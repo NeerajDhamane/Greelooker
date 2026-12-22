@@ -5,6 +5,7 @@ answer only where the incumbent abstained and its species passed independent
 validation and held-out acceptance checks. No source downloads occur here.
 """
 import argparse
+from collections import defaultdict
 import json
 from pathlib import Path
 import sys
@@ -27,24 +28,59 @@ MIN_VALIDATION_PRECISION = .95
 MAX_UNKNOWN_LOSS = .025
 
 
-def split_manifest(manifest, incumbent):
+def split_manifest(manifest, incumbent, hash_cache=None):
     records={row['row']:row for row in manifest['records']}
     splits={name:[records[row] for row in ids] for name,ids in incumbent['split_manifest'].items()}
     seen={row['sha256'] for rows in splits.values() for row in rows}
     groups={row['capture_group']:name for name,rows in splits.items() for row in rows}
-    prior=[(image_hash(DATA/row['file']),name) for name,rows in splits.items() for row in rows]
     old_ids={row['row'] for rows in splits.values() for row in rows}
     labels=set(manifest['labels'])
+    cached={}
+    if hash_cache and hash_cache.exists():
+        cached=json.loads(hash_cache.read_text(encoding='utf-8'))
+    index={name:[defaultdict(set) for _ in range(5)] for name in splits}
+    mask=(1<<13)-1
+
+    def perceptual(row):
+        key=row['sha256']
+        if key not in cached:
+            cached[key]=image_hash(DATA/row['file'])
+        return cached[key]
+
+    def register(code,split):
+        for chunk,bucket in enumerate(index[split]):
+            bucket[(code>>(13*chunk))&mask].add(code)
+
+    def overlaps(code,split):
+        # Two 64-bit hashes with Hamming distance <=4 must share at least
+        # one of five non-overlapping chunks. Only those codes need a
+        # full-distance comparison, preserving the original threshold.
+        for other,buckets in index.items():
+            if other==split:
+                continue
+            for chunk,bucket in enumerate(buckets):
+                key=(code>>(13*chunk))&mask
+                if any((code^candidate).bit_count()<=4 for candidate in bucket.get(key,())):
+                    return True
+        return False
+
+    for name,rows in splits.items():
+        for row in rows:
+            register(perceptual(row),name)
     for row in manifest['records']:
         if row['row'] in old_ids or row['label'] not in labels:
             continue
         split=row['fixed_split']; group=row['capture_group']
         if row['sha256'] in seen or (group in groups and groups[group]!=split):
             continue
-        perceptual=image_hash(DATA/row['file'])
-        if any(other!=split and (perceptual^code).bit_count()<=4 for code,other in prior):
+        code=perceptual(row)
+        if overlaps(code,split):
             continue
-        seen.add(row['sha256']);groups[group]=split;prior.append((perceptual,split));splits[split].append(row)
+        seen.add(row['sha256']);groups[group]=split;register(code,split);splits[split].append(row)
+    if hash_cache:
+        temporary=hash_cache.with_suffix('.tmp.json')
+        temporary.write_text(json.dumps(cached,separators=(',',':')),encoding='utf-8')
+        temporary.replace(hash_cache)
     return splits
 
 

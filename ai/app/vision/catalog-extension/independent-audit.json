@@ -27,7 +27,7 @@
         "count": 30,
         "correct": 17,
         "recall": 0.5666666666666667,
-        "precision": 0.7083333333333334
+        "precision": 0.7391304347826086
       },
       "Malus domestica": {
         "count": 19,
@@ -37,7 +37,7 @@
       }
     },
     "accepted_accuracy": 0.9444444444444444,
-    "unknown_rejection": 0.8709677419354839,
+    "unknown_rejection": 0.9032258064516129,
     "unknown_count": 62
   }
 }

@@ -86,7 +86,12 @@ async function verify() {
     }
     for (const fixture of JSON.parse(fs.readFileSync('/fixtures/batch-fixtures.json','utf8'))) {
       const result = await call('/plants/identify','POST',fs.readFileSync('/fixtures/'+fixture.file),'image/jpeg')
-      assert.equal(result.status,'identified')
+      const expected=fixture.expectedStatus ?? 'identified'
+      assert.equal(result.status,expected)
+      if(expected==='unknown'){
+        assert.deepEqual(result.predictions,[])
+        continue
+      }
       const prediction = result.predictions[0]
       assert.equal(prediction.scientificName,fixture.scientificName)
       const matches = await pool.query('SELECT id FROM plants WHERE lower(scientific_name)=lower($1)', [fixture.scientificName])

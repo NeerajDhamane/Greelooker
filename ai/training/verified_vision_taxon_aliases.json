@@ -1,0 +1,18 @@
+{
+  "Aloe barbadensis": {
+    "source_species": "Aloe vera",
+    "reference": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:529240-1"
+  },
+  "Dracaena trifasciata": {
+    "source_species": "Sansevieria trifasciata",
+    "reference": "https://powo.science.kew.org/taxon/540541-1"
+  },
+  "Sedum spurium": {
+    "source_species": "Phedimus spurius",
+    "reference": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:276093-1"
+  },
+  "Craspedia globosa": {
+    "source_species": "Pycnosorus globosus",
+    "reference": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:199444-1"
+  }
+}

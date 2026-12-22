@@ -78,7 +78,7 @@ def observer_split(observer):
     return 'train' if bucket<6 else 'validation' if bucket<8 else 'test'
 
 
-def inat_rows(species, used, max_pages=1):
+def inat_rows(species, used, max_pages=1, label=None):
     # Requests are small, exact-taxon, research-grade and rate limited.
     selected=[]
     counts=collections.Counter()
@@ -111,7 +111,7 @@ def inat_rows(species, used, max_pages=1):
                     continue
                 url=url.replace('/square.','/small.')
                 used.add(observation); counts[split]+=1
-                selected.append({'source_label':species,'label':species,'fixed_split':split,
+                selected.append({'source_label':species,'label':label or species,'fixed_split':split,
                     'capture_group':observation,'observation_id':'inat-'+str(row['id']),
                     'observer_group':digest(str(observer).encode()),'author':author,'license':LICENSES[license_code],
                     'url':url,'observation_url':'https://www.inaturalist.org/observations/'+str(row['id']),
@@ -158,6 +158,8 @@ def main():
     parser.add_argument('--retry-insufficient',action='store_true',help='Retry only previously attempted species with insufficient licensed evidence')
     parser.add_argument('--exclude-manifest',type=Path,action='append',default=[],help='Exclude observations reserved for independent audits')
     parser.add_argument('--supplement-species',action='append',default=[],help='Collect additional independent photos for an existing model species; repeat for each species')
+    parser.add_argument('--verified-aliases',action='store_true',help='Acquire exact-species evidence under documented botanical synonyms')
+    parser.add_argument('--inat-only',action='store_true',help='Use independently observed iNaturalist photos only for targeted domain coverage')
     parser.add_argument('--inat-pages',type=int,default=1,help='Maximum metadata pages per taxon, at one request per second')
     parser.add_argument('--limit',type=int,default=40,help='Maximum newly attempted species per run')
     parser.add_argument('--offset',type=int,default=0,help='Start at this position in the deterministic target list')
@@ -194,6 +196,14 @@ def main():
         eligible[name]['category']!='houseplant',-parent_counts[name],name))
     names=[name for name in prioritized if name not in existing and name not in reserved_unknown and name not in attempted and
            (args.all_exact or args.include_parent_species or eligible[name]['category']=='houseplant' or all(len(groups[name][split])>=SPLITS[split] for split in SPLITS))][args.offset:args.offset+args.limit]
+    aliases={}
+    if args.verified_aliases:
+        if args.supplement_species:
+            parser.error('Verified alias discovery and supplemental collection are separate batches')
+        aliases=read_json(Path(__file__).with_name('verified_vision_taxon_aliases.json'))
+        names=[name for name,entry in aliases.items() if name in eligible and name not in existing
+               and name not in reserved_unknown and entry['source_species'] not in existing
+               and entry['source_species'] not in reserved_unknown][:args.limit]
     if args.supplement_species:
         names=list(dict.fromkeys(args.supplement_species))
         if len(names)>args.limit or not set(names)<=existing-{'__unknown__'} or any(not exact_species(name) for name in names):
@@ -218,7 +228,8 @@ def main():
                 if row['sha256'] in unique or counts[row['fixed_split']]>=SPLITS[row['fixed_split']]:
                     continue
                 unique[row['sha256']]=row; counts[row['fixed_split']]+=1
-            qualified=counts['train']>=35 and counts['validation']>=15 and counts['test']>=15
+            minima={'train':20,'validation':5,'test':5} if args.supplement_species else {'train':35,'validation':15,'test':15}
+            qualified=all(counts[split]>=minimum for split,minimum in minima.items())
             result={'downloaded':dict(counts),'qualified':qualified}
             if args.supplement_species:
                 supplement_audit.setdefault(name,[]).append(result)
@@ -239,15 +250,19 @@ def main():
                 chosen=previous[name]
                 used.update(row['capture_group'] for row in chosen)
             else:
-                chosen=plantnet_rows(name,groups,used)
+                source_name=aliases.get(name,{}).get('source_species',name)
+                chosen=[] if args.inat_only else plantnet_rows(source_name,groups,used,label=name)
                 counts=collections.Counter(row['fixed_split'] for row in chosen)
                 if any(counts[s]<SPLITS[s] for s in SPLITS):
                     try:
-                        chosen+=inat_rows(name,used,args.inat_pages)
+                        chosen+=inat_rows(source_name,used,args.inat_pages,label=name)
                         time.sleep(1.1)
                     except requests.RequestException as error:
                         print(name,'metadata unavailable',type(error).__name__,flush=True)
                         time.sleep(1.1)
+                if name in aliases:
+                    for row in chosen:
+                        row['taxonomic_reference']=aliases[name]['reference']
                 previous[name]=chosen
                 write_json(checkpoint,previous)
             pending[name]=[executor.submit(download,row) for row in chosen]

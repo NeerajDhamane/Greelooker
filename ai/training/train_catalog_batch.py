@@ -92,6 +92,7 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--cache', type=Path, required=True)
     parser.add_argument('--incumbent', type=Path, default=ROOT / 'app/vision')
+    parser.add_argument('--retry-unapproved', action='append', default=[], help='Retry an existing candidate after adding independent photos')
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     torch.manual_seed(2026)
@@ -107,16 +108,23 @@ def main():
     incumbent.session = ort.InferenceSession(str(args.incumbent / 'model.onnx'), sess_options=options, providers=['CPUExecutionProvider'])
     manifest = json.loads(args.manifest.read_text(encoding='utf-8'))
     previous = report.get('batches', [report])[-1]
-    splits = split_manifest(manifest, previous)
+    splits = split_manifest(manifest, previous, args.cache/'perceptual-hashes.json')
     old = set(incumbent.info()['species'])
     prior_labels = previous['labels']
-    candidates = sorted(set(manifest['labels']) - set(prior_labels))
+    retry=set(args.retry_unapproved)
+    if not retry<=set(prior_labels)-old-{'__unknown__'}:
+        parser.error('Retry labels must be existing, unsupported classifier candidates')
+    prior_rows={row for rows in previous['split_manifest'].values() for row in rows}
+    if any(sum(row['label']==label and row['row'] not in prior_rows for row in manifest['records'])<30 for label in retry):
+        parser.error('Retry candidates require at least 30 additional independent source photos')
+    candidates = sorted((set(manifest['labels']) - set(prior_labels)) | retry)
     candidates = [label for label in candidates if all(
         sum(row['label'] == label for row in splits[split]) >= minimum
         for split, minimum in [('train', 35), ('validation', 15), ('test', 15)])]
     if not candidates:
         raise RuntimeError('No new species have independent evidence')
-    labels = prior_labels[:-1] + candidates + ['__unknown__']
+    prefix=[label for label in prior_labels[:-1] if label not in candidates]
+    labels = prefix + candidates + ['__unknown__']
     splits = {split: [row for row in rows if row['label'] in labels] for split, rows in splits.items()}
     backbone = args.cache / 'backbone-int8.onnx'
     x, y = embeddings(backbone, splits['train'], args.cache / 'embeddings.npz', labels)
@@ -139,7 +147,7 @@ def main():
         if epoch % 5 == 4:
             with torch.no_grad():
                 choice = select_thresholds(head(xv).numpy(), yv.numpy(), base_val, labels,
-                                           len(prior_labels)-1, len(labels)-1)
+                                           len(prefix), len(labels)-1)
             if best is None or choice[0] > best[0][0]:
                 best = choice, {name: value.detach().clone() for name, value in head.state_dict().items()}
             print('Epoch', epoch+1, 'validation qualified', choice[0][0], flush=True)
